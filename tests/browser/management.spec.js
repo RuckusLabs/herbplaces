@@ -440,6 +440,28 @@ test('homepage pins open place details directly and leave no place preview card'
   await expect(page.getByRole('heading', { name: 'Moss Apothecary', exact: true })).toBeVisible();
 });
 
+test('city search still works beside Nearby Me without requesting a location', async ({ page }, testInfo) => {
+  await mockSite(page, { role: 'guest' });
+  await page.addInitScript(() => {
+    window.locationRequests = 0;
+    navigator.geolocation.getCurrentPosition = () => { window.locationRequests++; };
+  });
+  await page.goto('/');
+  const search = page.getByRole('search');
+  const field = search.getByRole('searchbox');
+  const nearby = search.getByRole('button', { name: 'Nearby Me' });
+  await expect(nearby).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: testInfo.outputPath('home-search.png'), scale: 'css', animations: 'disabled' });
+  await field.fill('Denver');
+  await field.press('Enter');
+  await expect(page).toHaveURL(/map\?view=map&q=Denver$/);
+  await expect(field).toHaveValue('Denver');
+  await expect(nearby).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: testInfo.outputPath('explore-search.png'), scale: 'css', animations: 'disabled' });
+  expect(await page.evaluate(() => window.locationRequests)).toBe(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
 for (const start of ['/', '/map?category=shops&q=Herbal']) {
   test(`nearby discovery from ${start} explains permission first and filters map and list after consent`, async ({ page, context }, testInfo) => {
     const state = await mockSite(page, { role: 'guest' });
@@ -454,12 +476,12 @@ for (const start of ['/', '/map?category=shops&q=Herbal']) {
       navigator.geolocation.getCurrentPosition = (...args) => { window.locationRequests++; getPosition(...args); };
     });
     await page.goto(start);
-    if (start.startsWith('/map')) {
-      const filters = page.getByRole('group', { name: 'Kind of place' }).getByRole('button');
-      await expect(filters.nth(0)).toHaveText('All Places');
-      await expect(filters.nth(1)).toHaveAccessibleName('Places Near Me');
-    }
-    await page.getByRole('button', { name: 'Places Near Me' }).click();
+    const search = page.getByRole('search');
+    const nearbyButton = search.getByRole('button', { name: 'Nearby Me', exact: true });
+    await expect(nearbyButton).toBeInViewport();
+    await expect(nearbyButton).toHaveAttribute('type', 'button');
+    await expect(search.getByRole('searchbox')).toBeVisible();
+    await nearbyButton.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('Your browser will ask to share your location.');
     await expect(dialog).toContainText('within 50 miles');
@@ -488,7 +510,7 @@ for (const code of [1, 2, 3]) {
     await mockSite(page, { role: 'guest' });
     await page.addInitScript(code => { navigator.geolocation.getCurrentPosition = (_success, failure) => failure({ code }); }, code);
     await page.goto('/');
-    await page.getByRole('button', { name: 'Places Near Me' }).click();
+    await page.getByRole('button', { name: 'Nearby Me' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Use My Location' }).click();
     await expect(dialog.getByRole('alert')).toContainText(code === 1 ? 'wasn’t allowed' : 'couldn’t find');
@@ -501,7 +523,7 @@ test('canceling nearby discovery prevents a late location response from navigati
   await mockSite(page, { role: 'guest' });
   await page.addInitScript(() => { navigator.geolocation.getCurrentPosition = success => { window.finishLocation = success; }; });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Places Near Me' }).click();
+  await page.getByRole('button', { name: 'Nearby Me' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Use My Location' }).click();
   await page.getByRole('button', { name: 'Keep Browsing', exact: true }).click();
   await page.evaluate(() => window.finishLocation({ coords: { latitude: 39.7, longitude: -104.9 } }));
@@ -573,25 +595,25 @@ for (const start of ['/', '/map?category=shops']) {
       HTMLDialogElement.prototype.showModal = function () { window.locationDialogs++; return showModal.call(this); };
     });
     await page.goto(start);
-    await expect(page.getByRole('button', { name: 'Places Near Me' })).toHaveAttribute('aria-pressed', 'false');
-    await page.getByRole('button', { name: 'Places Near Me' }).click();
+    await expect(page.getByRole('button', { name: 'Nearby Me' })).toHaveAttribute('aria-pressed', 'false');
+    await page.getByRole('button', { name: 'Nearby Me' }).click();
     await expect(page).toHaveURL(/view=map&lat=39.700&lng=-104.900/);
     expect(await page.evaluate(() => window.locationDialogs)).toBe(0);
     await expect(page.getByRole('img', { name: 'Your approximate location' })).toBeVisible();
     await expect(page.getByText('You are here', { exact: true })).toBeVisible();
-    const nearbyChip = page.getByRole('button', { name: 'Places Near Me' });
-    await expect(nearbyChip).toHaveAttribute('aria-pressed', 'true');
-    await expect(nearbyChip).toHaveCSS('border-color', 'rgb(44, 84, 47)');
+    const nearbyButton = page.getByRole('button', { name: 'Nearby Me' });
+    await expect(nearbyButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(nearbyButton).toHaveCSS('border-color', 'rgb(44, 84, 47)');
     await page.getByRole('img', { name: 'Your approximate location' }).screenshot({ path: testInfo.outputPath('user-location-pin.png'), animations: 'disabled' });
-    await nearbyChip.click();
-    await expect(nearbyChip).toHaveAttribute('aria-pressed', 'false');
+    await nearbyButton.click();
+    await expect(nearbyButton).toHaveAttribute('aria-pressed', 'false');
     await expect(page).not.toHaveURL(/lat=/);
     await expect(page.getByRole('img', { name: 'Your approximate location' })).toHaveCount(0);
     if (start.startsWith('/map')) expect(new URL(page.url()).searchParams.get('category')).toBe('shops');
-    await nearbyChip.click();
-    await expect(nearbyChip).toHaveAttribute('aria-pressed', 'true');
+    await nearbyButton.click();
+    await expect(nearbyButton).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'All Places', exact: true }).click();
-    await expect(nearbyChip).toHaveAttribute('aria-pressed', 'false');
+    await expect(nearbyButton).toHaveAttribute('aria-pressed', 'false');
     await expect(page.getByRole('button', { name: 'All Places', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page).not.toHaveURL(/lat=|category=/);
   });
@@ -602,10 +624,10 @@ test('previously allowed location failures stay inline without opening the promp
   await context.grantPermissions(['geolocation']);
   await page.addInitScript(() => { navigator.geolocation.getCurrentPosition = (_success, failure) => failure({ code: 3 }); });
   await page.goto('/map');
-  await page.getByRole('button', { name: 'Places Near Me' }).click();
+  await page.getByRole('button', { name: 'Nearby Me' }).click();
   await expect(page.getByRole('alert')).toContainText('couldn’t find your location');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Places Near Me' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Nearby Me' })).toBeEnabled();
 });
 
 test('homepage grouped pins open the map fitted to all places in the group', async ({ page }) => {
