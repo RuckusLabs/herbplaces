@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "demo": "node scripts/demo.mjs",
     "host": "vite --host",
     "build": "vite build",
     "lint": "eslint .",

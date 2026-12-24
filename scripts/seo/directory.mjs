@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { validSlug } from '../../src/utilities/seo.js';
+import { validateMaker } from '../../src/utilities/makers.js';
 import { publicGrowth } from '../../src/utilities/placeGrowth.js';
 
 export function validatePlaces(places) {
@@ -13,9 +14,24 @@ export function validatePlaces(places) {
   return places;
 }
 
-export async function fetchPublicPlaces(env) {
+export function validateMakers(makers) {
+  if (!Array.isArray(makers)) throw new Error('Expected a public maker snapshot. Use { places, makers } when makers are enabled.');
+  const seen = new Set();
+  for (const maker of makers) {
+    if (!validSlug(maker?.slug) || seen.has(maker.slug) || validateMaker(maker, true)) {
+      throw new Error('Invalid public maker profile or duplicate maker or product URL.');
+    }
+    seen.add(maker.slug);
+  }
+  return makers;
+}
+
+function publicClient(env) {
   if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_ANON_KEY) throw new Error('Public Supabase configuration is required for a complete GitHub Pages build.');
-  const db = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(30000) }) } });
+  return createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(30000) }) } });
+}
+
+export async function fetchPublicPlaces(env, db = publicClient(env)) {
   const places = [];
   for (let offset = 0; ; offset += 500) {
     const { data, error } = await db.from('public_places').select('id,name,urlSlug,tagline,description,coverPhoto,photos,city,state,address,zip,phone,hours,website,latitude,longitude,category_ids,social_links,photo_alt,content_version,updated_at').order('id').range(offset, offset + 499);
@@ -37,17 +53,36 @@ export async function fetchPublicPlaces(env) {
   return validatePlaces(places);
 }
 
+export async function fetchPublicDirectory(env) {
+  const db = publicClient(env);
+  const places = await fetchPublicPlaces(env, db);
+  if (env.VITE_MAKERS_ENABLED !== 'true') return { places, makers: null };
+  // Only the public view can determine which products are currently visible.
+  const makers = [];
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await db.from('public_makers').select('slug,profile').order('slug').range(offset, offset + 499);
+    if (error) throw new Error('Unable to read public makers. Apply the maker migration before enabling makers.');
+    for (const row of data) {
+      if (row.slug !== row.profile?.slug) throw new Error('Public maker URL does not match its profile.');
+      makers.push(row.profile);
+    }
+    if (data.length < 500) break;
+  }
+  return { places, makers: validateMakers(makers) };
+}
+
 // Stable across object key order and database row order; any public content edit,
 // addition, or removal changes the deployed fingerprint.
 const stable = value => Array.isArray(value) ? value.map(stable) : value && typeof value === 'object'
   ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
-export function directoryHash(places) {
+export function directoryHash(places, makers = null) {
   validatePlaces(places);
   // Scheduled/expired announcements and events also invalidate static exports.
   const sorted = places.map(place => place.growth ? { ...place, active_growth: publicGrowth(place.growth) } : place).sort((a, b) => a.urlSlug.localeCompare(b.urlSlug, 'en'));
-  return createHash('sha256').update(JSON.stringify(stable(sorted))).digest('hex');
+  const snapshot = makers === null ? sorted : { places: sorted, makers: [...validateMakers(makers)].sort((a, b) => a.slug.localeCompare(b.slug, 'en')) };
+  return createHash('sha256').update(JSON.stringify(stable(snapshot))).digest('hex');
 }
 
-export function needsBuild(places, previousHash, force = false) {
-  return force || directoryHash(places) !== previousHash?.trim();
+export function needsBuild(places, previousHash, force = false, makers = null) {
+  return force || directoryHash(places, makers) !== previousHash?.trim();
 }

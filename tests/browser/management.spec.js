@@ -448,7 +448,7 @@ test('city search still works beside Nearby Me without requesting a location', a
   });
   await page.goto('/');
   const search = page.getByRole('search');
-  const field = search.getByRole('searchbox');
+  const field = search.getByRole('combobox');
   const nearby = search.getByRole('button', { name: 'Nearby Me' });
   await expect(nearby).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: testInfo.outputPath('home-search.png'), scale: 'css', animations: 'disabled' });
@@ -480,7 +480,7 @@ for (const start of ['/', '/map?category=shops&q=Herbal']) {
     const nearbyButton = search.getByRole('button', { name: 'Nearby Me', exact: true });
     await expect(nearbyButton).toBeInViewport();
     await expect(nearbyButton).toHaveAttribute('type', 'button');
-    await expect(search.getByRole('searchbox')).toBeVisible();
+    await expect(search.getByRole('combobox')).toBeVisible();
     await nearbyButton.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('Your browser will ask to share your location.');
@@ -677,7 +677,7 @@ test('directory pagination limits lists and map results to 15 and resets with fi
   await expect(pagination).toContainText('Page 3 of 3');
   await page.reload();
   await expect(main.getByRole('article')).toHaveCount(1);
-  await page.getByRole('searchbox').fill('Test Place 03');
+  await page.getByRole('combobox').fill('Test Place 03');
   await expect(main.getByRole('article')).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Test Place 03', exact: true })).toBeVisible();
   await expect(page).not.toHaveURL(/page=/);
@@ -897,7 +897,7 @@ test('missing-place flow combines existing-account sign-in and request submissio
   await page.getByLabel('Place name', { exact: true }).fill('New Fern Apothecary');
   await page.getByLabel('City', { exact: true }).fill('Boulder');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: 'Already have an account? Sign in here', exact: true }).click();
+  await page.getByRole('button', { name: 'Already Have an Account? Sign In Here', exact: true }).click();
   await page.getByLabel('Account email', { exact: true }).fill('guest@example.com');
   await page.getByLabel('Password', { exact: true }).fill('password-for-test');
   await page.getByRole('button', { name: 'Sign In & Send Request', exact: true }).click();
@@ -941,7 +941,7 @@ async function fillListingAndAccount(page) {
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByLabel('Account email', { exact: true }).fill('newfern@example.com');
   await page.getByLabel('Create a password', { exact: true }).fill('private-test-password');
-  await page.getByRole('checkbox', { name: 'I agree to the membership terms', exact: false }).check();
+  await page.getByRole('checkbox', { name: 'I agree to the Membership Terms', exact: false }).check();
 }
 
 test('new accounts send a listing request from the same form without storing credentials', async ({ page }) => {

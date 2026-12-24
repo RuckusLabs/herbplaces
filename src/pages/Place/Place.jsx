@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useParams, useSearchParams, Link, Navigate } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { useAuth } from '../../contexts/AuthContext';
 import { useManagement } from '../../contexts/ManagementContext';
@@ -26,6 +26,13 @@ const slideScrollLeft = (rail, slide) => Math.max(0, Math.min(slide.offsetLeft, 
 
 export default function Place() {
   const { slug } = useParams();
+  const { state } = useLocation();
+  // Keep nearby coordinates and map state out of the public place URL.
+  const directory = state?.directory;
+  const unified = state?.unifiedSearch;
+  const back = unified ? '/search?q=' + encodeURIComponent(unified) : { pathname: '/map', search: directory?.search || '' };
+  const returnState = directory ? { returnToPlace: slug, restoreMap: directory.map } : undefined;
+  const backLabel = unified ? 'Back to Search Results' : directory ? `Back to ${directory.count} ${directory.count === 1 ? 'Place' : 'Places'}` : 'All Places';
   const [params] = useSearchParams();
   const reportAction = ['layout','action','announcement','share','highlights','offerings','events','visitors','essentials'].includes(params.get('business'));
   const { places, loading, error, retry } = usePlaces();
@@ -111,42 +118,33 @@ export default function Place() {
   }, [placeId, management.loading, managesPlace, showingPreview, photos.length]);
 
   if (loading) return <main id="main-content" className={styles.page}><div className={styles.loading} role="status"><Icon name="sprout" size={60} /><p>Getting to Know This Little Place…</p></div></main>;
-  if (!place) return <main id="main-content" className={styles.page}>{!error && <Helmet><title>Place Not Found | Little Herb Places</title><meta name="robots" content="noindex,follow" /></Helmet>}<div className={styles.loading}><Icon name="leaf" size={64} /><h1>{error ? 'A Little Pause in the Garden.' : 'A Little Off the Beaten Path.'}</h1><p>{error || 'We couldn’t find this little place.'}</p>{error && <button className="button" onClick={retry}>Try Again</button>}<Link className="button" to="/map">Back to All Places</Link></div></main>;
+  if (!place) return <main id="main-content" className={styles.page}>{!error && <Helmet><title>Place Not Found | Little Herb Places</title><meta name="robots" content="noindex,follow" /></Helmet>}<div className={styles.loading}><Icon name="leaf" size={64} /><h1>{error ? 'A Little Pause in the Garden.' : 'A Little Off the Beaten Path.'}</h1><p>{error || 'We couldn’t find this little place.'}</p>{error && <button className="button" onClick={retry}>Try Again</button>}<Link className="button" to={back} state={returnState}>{backLabel}</Link></div></main>;
 
   const tags = getPlaceCategories(place);
   const website = getWebsiteUrl(place.website);
   const location = [place.city, place.state].filter(Boolean).join(', ');
-  const address = [place.address, location, place.zip].filter(Boolean).join(', ');
+  const address = [place.address, [location, place.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const others = relatedPlaces(publishedPlace, places);
   const hours = getOpeningHours(place.hours);
+  const firstHours = hours.find(line => !/closed/i.test(line)) || hours[0];
+  const storyHeading = tags[0]?.id === 'shops' ? 'About the shop' : 'About this place';
+  const track = kind => { if (!managesPlace && !showingPreview) trackPlaceActivity(place.id, kind); };
 
   if (managesPlace && params.get('business') === 'share') return <Navigate to={`/business-tools?place=${placeId}&tab=activity`} replace />;
 
   return <><div id={previewTargetId} className={styles.previewMount} /><main id="main-content" className={styles.page}>
     <Seo metadata={getPlaceSeo(publishedPlace)} />
     {(draftPreview || growthDraft) && <Helmet><meta name="robots" content="noindex,nofollow" /></Helmet>}
-    <Link to="/map" className={styles.backLink}><Icon name="arrow" size={17} />All Places</Link>
-    <header className={styles.heading}>
-      <div>
-        <div className={styles.editAction}><PlaceManagement key={place.id} place={publishedPlace} placement="top" onPreview={onPreview} previewTargetId={previewTargetId} previewing={!!draftPreview || !!growthDraft} /></div>
-        <p className={styles.location}><Icon name="pin" size={23} />{location}</p>
-        <div className={styles.nameLine}><h1>{place.name}</h1><PlaceBadge place={place} /></div>
-        {place.tagline && <p className={styles.tagline}>{place.tagline}</p>}
-        {tags.length > 0 && <ul className={styles.tags} aria-label="Place Tags">
-          {tags.map(tag => <li key={tag.id}>
-            <Link to={`/map?category=${tag.id}`} className={`button ${styles.tag}`}>
-              <Icon name={tag.icon} size={24} />{tag.name}
-            </Link>
-          </li>)}
-        </ul>}
-      </div>
-      <div className={styles.headingActions}><PlacePrimaryAction profile={growthProfile} now={growth.now} placeId={String(place.id)} track={!managesPlace && !showingPreview} /><FavoriteButton itemId={place.id} className={`button ${styles.saveButton}`} showText /></div>
-    </header>
+    <div className={styles.crumb}>
+      <Link to={back} state={returnState} replace={!!directory} className={styles.backLink}><Icon name="arrow" size={15} />{backLabel}</Link>
+      <FavoriteButton itemId={place.id} className={styles.saveButton} showText />
+    </div>
+    <div className={styles.editAction}><PlaceManagement key={place.id} place={publishedPlace} placement="top" onPreview={onPreview} previewTargetId={previewTargetId} previewing={!!draftPreview || !!growthDraft} /></div>
     {managesPlace && !showingPreview && <BusinessTools view="editor" key={`${userId}:${placeId}`} place={publishedPlace} onChanged={growth.refresh} onPreview={onGrowthPreview} previewing={!!growthDraft} previewTargetId={previewTargetId} />}
-    {reportAction && !managesPlace && !management.loading && !showingPreview && <p className={styles.reportSignIn}>{!user ? <><Link to={`/login?next=${encodeURIComponent(`/place/${slug}?${params}`)}`}>Sign in to open your business tools</Link> and continue from your report.</> : <>Business tools are available to approved managers. <Link to="/my-places">Check your management access</Link>.</>}</p>}
-    <PlaceOperatingStatus profile={growthProfile} />
-    {hasPhotos && <><section className={styles.photos} aria-label={`Photos of ${place.name}`} aria-roledescription="carousel">
-      <div className={styles.photoFrame}>
+    {reportAction && !managesPlace && !management.loading && !showingPreview && <p className={styles.reportSignIn}>{!user ? <><Link to={`/login?next=${encodeURIComponent(`/place/${slug}?${params}`)}`}>Sign In to Open Your Business Tools</Link> and continue from your report.</> : <>Business tools are available to approved managers. <Link to="/my-places">Check Your Management Access</Link>.</>}</p>}
+    <div className={`${styles.layout} ${!hasPhotos ? styles.noPhotos : ''}`}>
+    {hasPhotos && <><section className={`${styles.photos} ${photos.length === 1 ? styles.single : ''}`} aria-label={`Photos of ${place.name}`} aria-roledescription="carousel">
+      <div className={styles.photoFrame} style={{ '--photo-ratio': photoRatios[photos[0]] }}>
         <div ref={gallery} className={styles.photoGallery} tabIndex={0} onPointerDown={() => { requestedPhoto.current = null; }} onWheel={() => { requestedPhoto.current = null; }} aria-label="Photo gallery. Use the left and right arrow keys to browse." onKeyDown={event => { if (['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); showPhoto(photoIndex + (event.key === 'ArrowRight' ? 1 : -1)); } }} onScroll={event => {
           const element = event.currentTarget;
           const left = element.scrollLeft;
@@ -165,51 +163,85 @@ export default function Place() {
           }
           activePhoto.current = next; setPhotoIndex(next);
         }}>
-          {photos.map((photo, index) => <button type="button" key={`${place.id}-${photo}`} data-photo-index={index} style={{ width: photoWidth(photo) || '100%' }} className={styles.gallerySlide} aria-label={`Open Photo ${index + 1} of ${photos.length} in Full View`} onClick={() => { showPhoto(index); setLightboxIndex(index); }}><img src={photo} width="1200" height="700" alt={place.photo_alt?.[photo] || `${place.name} — photo ${index + 1} of ${photos.length}`} className={styles.galleryPhoto} onLoad={event => {
+          {photos.map((photo, index) => <button type="button" key={`${place.id}-${photo}`} data-photo-index={index} style={{ width: photos.length === 1 ? '100%' : photoWidth(photo) || '100%' }} className={styles.gallerySlide} aria-label={`Open Photo ${index + 1} of ${photos.length} in Full View`} onClick={() => { showPhoto(index); setLightboxIndex(index); }}><img src={photo} width="1200" height="700" alt={place.photo_alt?.[photo] || `${place.name} — photo ${index + 1} of ${photos.length}`} className={styles.galleryPhoto} onLoad={event => {
             const { naturalWidth, naturalHeight } = event.currentTarget;
             if (!naturalWidth || !naturalHeight) return;
             const ratio = naturalWidth / naturalHeight;
             setPhotoRatios(previous => previous[photo] === ratio ? previous : { ...previous, [photo]: ratio });
           }} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" onError={event => { if (!event.currentTarget.src.endsWith('/assets/pages/home/hero.jpg')) event.currentTarget.src = '/assets/pages/home/hero.jpg'; }} /></button>)}
         </div>
+        <div className={styles.galleryTools}>
+          {photos.length > 1 && <div className={styles.galleryPaging}>
+            <button className={`${styles.galleryNav} ${styles.previous}`} aria-label="Previous Photo" onClick={() => showPhoto(photoIndex - 1)}><Icon name="arrow" size={18} /></button>
+            <span className={styles.counter} aria-live="polite">{photoIndex + 1} / {photos.length}</span>
+            <button className={styles.galleryNav} aria-label="Next Photo" onClick={() => showPhoto(photoIndex + 1)}><Icon name="arrow" size={18} /></button>
+          </div>}
+          <button className={styles.openPhoto} aria-label="View Full Image" onClick={() => setLightboxIndex(photoIndex)}>
+            <Icon name={photos.length > 1 ? 'grid' : 'expand'} size={17} />
+            {photos.length > 1 ? `All ${photos.length} Photos` : 'View Full Image'}
+          </button>
+        </div>
       </div>
-      <div className={styles.galleryTools}><button className={`button ${styles.openPhoto}`} onClick={() => setLightboxIndex(photoIndex)}><Icon name="expand" size={17} />View Full Image</button><div className={styles.galleryPaging}>
-        {photos.length > 1 && <button className={`button ${styles.galleryNav} ${styles.previous}`} aria-label="Previous Photo" onClick={() => showPhoto(photoIndex - 1)}><Icon name="arrow" size={19} /></button>}
-        <span className={styles.counter} aria-live="polite">{photoIndex + 1} / {photos.length}</span>
-        {photos.length > 1 && <button className={`button ${styles.galleryNav} ${styles.next}`} aria-label="Next Photo" onClick={() => showPhoto(photoIndex + 1)}><Icon name="arrow" size={19} /></button>}
-      </div></div>
       {photos.length > 1 && <div ref={thumbnails} className={styles.thumbnails} aria-label="Choose a photo">{photos.map((photo, index) => <button key={photo} aria-label={`View Photo ${index + 1}`} aria-pressed={photoIndex === index} className={styles.thumbnail} onClick={() => showPhoto(index)}><img src={photo} width="90" height="65" alt="" loading="lazy" decoding="async" /></button>)}</div>}
 
     </section>
     <PhotoLightbox photos={photos} descriptions={place.photo_alt} index={lightboxIndex} name={place.name} onClose={() => setLightboxIndex(null)} onChange={index => { setLightboxIndex(index); showPhoto(index); }} /></>}
-    <div className={styles.details}>
-      <Reveal as="section" className={styles.story}><h2>A Little About {place.name}</h2>{(place.description || '').split(/\n+/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</Reveal>
-      <aside className={styles.visit} aria-labelledby="visit-title">
-        <Icon name="shop" size={60} />
-        <h2 id="visit-title">Plan a Little Visit.</h2>
-        <div className={styles.visitDetails}>
-          {address && <div className={styles.visitRow}>
-            <Icon name="pin" size={20} />
-            <div><h3 className={styles.visitLabel}>Address</h3><p className={styles.address}>{place.address && <>{place.address}<br /></>}{location}{place.zip && ` ${place.zip}`}</p></div>
-          </div>}
-          {hours.length > 0 && <div className={styles.visitRow}>
-            <Icon name="clock" size={20} />
-            <div><h3 className={styles.visitLabel}>Opening hours</h3>{hours.length > 1 ? <ul className={styles.hours}>{hours.map((line, index) => <li key={index}>{line}</li>)}</ul> : <p className={styles.address}>{hours[0]}</p>}</div>
-          </div>}
-          {place.phone && <div className={styles.visitRow}>
-            <Icon name="phone" size={20} />
-            <div><h3 className={styles.visitLabel}>Phone</h3><a className={styles.phone} href={`tel:${place.phone}`} onClick={() => { if (!managesPlace && !showingPreview) trackPlaceActivity(place.id, 'phone_click'); }}>{place.phone}</a></div>
-          </div>}
+      <aside className={styles.visit} aria-label="Plan a Little Visit.">
+        <div className={styles.summary}>
+          <header>
+            <p className={styles.location}>{location}<PlaceBadge place={place} className={styles.recognition} /></p>
+            <h1>{place.name}</h1>
+            {place.tagline && <p className={styles.tagline}>{place.tagline}</p>}
+          </header>
+          <PlaceOperatingStatus profile={growthProfile} />
+          <div className={styles.facts}>
+            {address && <div>
+              <Icon name="line-pin" size={19} /><h3 className="sr-only">Address</h3><p>{address}</p>
+            </div>}
+            <div>
+              <Icon name="clock" size={19} /><h3 className="sr-only">Opening hours</h3>
+              {hours.length > 1 ? <a href="#opening-hours">{firstHours} <span className={styles.moreHours}>Full Hours</span></a>
+                : <p>{firstHours || 'Opening hours haven’t been added here. Check with the business before visiting.'}</p>}
+            </div>
+            {place.phone && <div>
+              <Icon name="phone" size={19} /><h3 className="sr-only">Phone</h3>
+              <a href={`tel:${place.phone}`} onClick={() => track('phone_click')}>{place.phone}</a>
+            </div>}
+          </div>
+          <div className={styles.visitActions}>
+            {address && <a className="button" onClick={() => track('directions_click')} href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer">
+              Get Directions <Icon name="line-compass" size={19} />
+            </a>}
+            {website && <a className={`button ${styles.outline}`} href={website} onClick={() => track('website_click')} target="_blank" rel="noopener noreferrer">
+              Website <Icon name="arrow" size={18} />
+            </a>}
+            <PlacePrimaryAction profile={growthProfile} now={growth.now} placeId={String(place.id)} track={!managesPlace && !showingPreview} />
+          </div>
         </div>
-        <PlaceVisitorInfo profile={growthProfile} now={growth.now} />
-        <div className={styles.visitActions}>
-          {!hours.length && <p>Opening hours haven’t been added here. Check with the business before visiting.</p>}
-          {address && <a className="button" onClick={() => { if (!managesPlace && !showingPreview) trackPlaceActivity(place.id, 'directions_click'); }} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={20} />Get Directions</a>}
-          {website && <a className="button" href={website} onClick={() => { if (!managesPlace && !showingPreview) trackPlaceActivity(place.id, 'website_click'); }} target="_blank" rel="noopener noreferrer"><Icon name="globe" size={20} />Visit Their Website <Icon name="arrow" size={17} /></a>}
-          {(place.social_links || []).map((link, index) => getWebsiteUrl(link.url) && <a className="button" href={getWebsiteUrl(link.url)} key={index} target="_blank" rel="noopener noreferrer"><Icon name="link" size={20} />{link.label}<Icon name="arrow" size={17} /></a>)}
-          <PlaceManagement key={place.id} place={publishedPlace} placement="visit" />
+        <div className={styles.visitMore}>
+          {hours.length > 1 && <section className={styles.hours} id="opening-hours">
+            <h2>Opening hours</h2>
+            <ul>{hours.map((line, index) => {
+              // Only split a label from its times when the listing provides a separator.
+              const parts = line.match(/^([^:0-9]+:)\s+(.+)$/);
+              return <li key={index}>{parts ? <><span>{parts[1]} </span><b>{parts[2]}</b></> : line}</li>;
+            })}</ul>
+          </section>}
+          <PlaceVisitorInfo profile={growthProfile} now={growth.now} />
+          <div className={styles.links}>
+            {(place.social_links || []).map((link, index) => getWebsiteUrl(link.url) && <a className="button" href={getWebsiteUrl(link.url)} key={index} target="_blank" rel="noopener noreferrer"><Icon name="link" size={20} />{link.label}<Icon name="arrow" size={17} /></a>)}
+            <PlaceManagement key={place.id} place={publishedPlace} placement="visit" />
+          </div>
         </div>
       </aside>
+      <Reveal as="section" className={styles.story}>
+        {place.description && <><h2>{storyHeading}</h2>{place.description.split(/\n+/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</>}
+        {tags.length > 0 && <ul className={styles.tags} aria-label="Place Tags">
+          {tags.map(tag => <li key={tag.id}>
+            <Link to={`/map?category=${tag.id}`} className={styles.tag}>{tag.name}</Link>
+          </li>)}
+        </ul>}
+      </Reveal>
       {growthProfile && <PlaceHighlights className={styles.listingExtras} profile={growthProfile} now={growth.now} placeId={String(place.id)} track={!managesPlace && !showingPreview} />}
     </div>
     {others.length > 0 && <Reveal className={styles.related}><div className={styles.sectionHeading}><h2>Keep Wandering.</h2><Link to="/map" className="button">Explore All Places <Icon name="arrow" size={17} /></Link></div><List places={others} /></Reveal>}

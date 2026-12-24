@@ -14,8 +14,10 @@ export function getHeroMapLayout(places, width, height, mobile = false) {
   const xs = extent.map(point => point[0]);
   const ys = extent.map(point => point[1]);
   const west = Math.min(...xs), east = Math.max(...xs), north = Math.min(...ys), south = Math.max(...ys);
-  const left = mobile ? 70 : width * .48;
+  // The desktop search box reaches 46% of the hero. Keep the entire pin clear of it.
+  const left = mobile ? 70 : Math.max(width * .48, width * .46 + 44);
   const right = mobile ? 70 : 90;
+  const focusX = (left + width - right) / 2;
   const top = mobile ? 72 : 125;
   const bottom = mobile ? 85 : 110;
   const zoom = Math.min(7, Math.max(1, Math.log2(Math.min(Math.max(80, width - left - right) / Math.max((east - west) * TILE_SIZE, 1), Math.max(80, height - top - bottom) / Math.max((south - north) * TILE_SIZE, 1)))));
@@ -24,7 +26,7 @@ export function getHeroMapLayout(places, width, height, mobile = false) {
   const longitude = center[0] * 360 - 180;
   const latitude = Math.atan(Math.sinh(Math.PI * (1 - 2 * center[1]))) * 180 / Math.PI;
   const groups = getHeroMapGroups(valid, width, height, { longitude, latitude, zoom }, mobile);
-  return { longitude, latitude, zoom, groups };
+  return { longitude, latitude, zoom, groups, focusX };
 }
 
 // Reuse the production pin style, revealing smaller groups as the camera zooms in.

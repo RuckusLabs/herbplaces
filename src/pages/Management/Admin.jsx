@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet';
 import { useAuth } from '../../contexts/AuthContext';
 import { useManagement } from '../../contexts/ManagementContext';
 import { managementRpc } from '../../utilities/managementApi';
+import { promoCodesEnabled } from '../../utilities/promoCodesApi';
 import AdminPlaceDetail from './AdminPlaceDetail';
 import PlaceEditor from '../../components/PlaceManagement/PlaceEditor';
 import RemoveUserDialog from './RemoveUserDialog';
@@ -132,6 +133,7 @@ export default function Admin() {
   return <main id="main-content" className={`${styles.page} ${adminStyles.page}`}>
     <Helmet><title>Admin | Little Herb Places</title><meta name="robots" content="noindex" /></Helmet>
     <Link to="/admin/business-growth">Business Growth →</Link>
+    {allowed && promoCodesEnabled && <> · <Link to="/admin/promo-codes">Promo Codes →</Link></>}
     <header className={adminStyles.header}><div><p className={adminStyles.eyebrow}>Directory workspace</p><h1>Little Herb Places Admin</h1><p>Connect people to places. Keep the directory growing with care.</p></div>{allowed && <button className="button" onClick={() => { setCreationDraft(null); setCreationRequest(null); setCreating(true); }}><Icon name="sprout" size={24} />Add Place</button>}</header>
     {authLoading || (management.loading && !allowed) ? <p role="status">Checking admin access…</p>
       : !user ? <Link className="button" to={`/login?next=${encodeURIComponent(`/admin${params.size ? `?${params}` : ''}`)}`}>Sign In</Link>

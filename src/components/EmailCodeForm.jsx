@@ -73,7 +73,7 @@ export default function EmailCodeForm({ registering = false, destination, onVeri
     </> : <>
       <label htmlFor="code-email">Email</label><input id="code-email" type="email" autoComplete="email" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} required disabled={busy} />
       <p className={styles.formNote}>We’ll email you a code. No password to remember.</p>
-      {registering && <label className={styles.consent}><input type="checkbox" required disabled={busy} /><span>I agree to the <Link to="/membership-terms">membership terms</Link> and have read the <Link to="/privacy">privacy policy</Link>.</span></label>}
+      {registering && <label className={styles.consent}><input type="checkbox" required disabled={busy} /><span>I agree to the <Link to="/membership-terms">Membership Terms</Link> and have read the <Link to="/privacy">Privacy Policy</Link>.</span></label>}
     </>}
     {error && <p role="alert" className={styles.messageError}>{error}</p>}
     {(!sentTo || !autoVerify || error) && <button className="button" disabled={busy || (sentTo && code.length !== 6)}>{busy ? 'Please Wait…' : sentTo ? autoVerify ? 'Try Again' : verifyLabel : 'Send Email Code'}</button>}

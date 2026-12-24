@@ -1,12 +1,14 @@
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { policyPages } from '../../utilities/policyPages';
+import { makersEnabled } from '../../utilities/makers';
+import { promoCodesEnabled } from '../../utilities/promoCodesApi';
+import { getPolicyPage } from '../../utilities/policyPages';
 import styles from '../../components/PlaceManagement/management.module.scss';
 
 export default function Policies({ mode }) {
   const privacy = mode === 'privacy';
-  const content = policyPages[mode];
+  const content = getPolicyPage(mode, makersEnabled, promoCodesEnabled);
   return <main id="main-content" className={styles.page}>
     <Helmet><title>{content.title} | Little Herb Places</title></Helmet>
     <h1>{content.title}</h1>

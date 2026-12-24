@@ -21,3 +21,94 @@
 @media (min-width: 801px) and (max-width: 1100px) { .nav { padding-left: 3%; padding-right: 3%; gap: 16px; } .links { gap: 14px; > a { font-size: 12px; white-space: nowrap; } } .accountToggle { font-size: 12px; gap: 7px; } .accountName { max-width: 90px; } }
 
 .accountSettings { display: flex; align-items: center; justify-content: flex-start; gap: 10px; > svg { flex-shrink: 0; } padding: 12px; font-size: 13px; border-radius: 7px; margin-bottom: 4px; &:hover, &:focus-visible { background: #f0f5e3; } }
+
+.shortcuts { display: none; }
+.plans {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 32px;
+  background: #f2f6eb;
+  font-size: 14px;
+  white-space: nowrap;
+  a { display: flex; align-items: center; gap: 7px; min-height: 35px; border-radius: 24px; }
+  .compare {
+    padding: 0 10px 0 14px;
+    font-size: 13px;
+    &::after { content: ''; height: 17px; width: 1px; background: #c5d4bc; margin-left: 8px; }
+    &:hover, &[aria-current='page'] { text-decoration: underline; text-underline-offset: 4px; }
+    svg { display: none; }
+  }
+  .plan {
+    padding: 0 12px;
+    font-weight: 600;
+    transition: color .16s ease, background-color .16s ease;
+    svg { stroke-width: 1.6; }
+    small { display: none; }
+    &:hover { background: #e2edce; }
+    &[aria-current='page'] { color: #fff; background: #254d30; }
+  }
+}
+.directory {
+  color: #254d30;
+  .saved, .join { display: inline-flex; align-items: center; gap: 8px; }
+  .join { background: #eaff82; border-radius: 28px; padding: 12px 22px; font-weight: 500; &:hover { background: #d7ed67; } }
+}
+@media (min-width: 801px) {
+  .directory {
+    width: 90%; max-width: 1170px; padding: 15px 0; gap: clamp(30px, 5vw, 70px);
+    .links { flex: 1; font-weight: 500; .saved { margin-left: auto; } }
+    .links > a[aria-current='page'] { text-decoration-color: #93a773; }
+  }
+}
+@media (min-width: 801px) and (max-width: 950px) {
+  .directory { width: 94%; gap: 16px; }
+  .directory .accountName { max-width: 78px; }
+}
+@media (min-width: 801px) and (max-width: 1200px) {
+  .directory .links { gap: clamp(12px, 5vw - 35px, 25px); }
+  .plans { .plan { padding-inline: 9px; gap: 5px; } .compare { padding-inline: 10px 4px; } }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .plans, .plans .compare { font-size: 12px; }
+  .plans .plan { padding-inline: 7px; svg { width: 16px; } }
+  .directory .join { padding-inline: 16px; }
+}
+@media (max-width: 800px) {
+  .directory {
+    gap: 10px; padding-block: 11px;
+    .brand > svg { width: 55px; height: 45px; }
+    .shortcuts { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .saved { padding: 10px 6px; span { display: none; } }
+    .join { padding: 11px 16px; font-size: 13px; }
+    .links .saved, .links .join { display: none; }
+  }
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    border-radius: 18px;
+    padding: 8px 10px 10px;
+    margin-top: 10px;
+    white-space: normal;
+    .compare {
+      grid-column: 1 / -1;
+      justify-content: space-between;
+      padding-inline: 6px;
+      font-weight: 500;
+      font-size: 14px;
+      &::after { display: none; }
+      svg { display: block; }
+    }
+    .plan {
+      background: #fff;
+      border-radius: 12px;
+      min-height: 64px;
+      padding: 10px;
+      gap: 9px;
+      svg { flex-shrink: 0; }
+      small { display: block; font-size: 11px; font-weight: 400; margin-top: 4px; }
+    }
+  }
+}

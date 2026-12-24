@@ -41,6 +41,25 @@ async function sendCode(page, registering = false) {
   await expect(page.getByLabel('Email code', { exact: true })).toBeFocused();
 }
 
+test('the Maker sales page returns visitors to subscription after email sign-in', async ({ page }) => {
+  await setup(page);
+  let checks = 0;
+  await page.route('**/rest/v1/rpc/get_maker_membership', route => {
+    checks++;
+    return route.fulfill({ json: { active: false, status: 'none', has_customer: false } });
+  });
+  await page.goto('/my-maker');
+  await expect(page).toHaveURL('/the-little-garden/maker');
+  await page.getByRole('link', { name: 'Start My Maker Profile' }).click();
+  await expect(page).toHaveURL('/login?next=%2Fmy-maker');
+  await sendCode(page);
+  expect(checks).toBe(0);
+  await page.getByLabel('Email code', { exact: true }).fill('123456');
+  await expect(page).toHaveURL('/my-maker');
+  await expect(page.getByRole('button', { name: 'Subscribe for $50/month' })).toBeVisible();
+  await expect(page.getByLabel('Business name')).toHaveCount(0);
+});
+
 test('settings refreshes a confirmed email change without losing the account', async ({ page }) => {
   const state = await setup(page); await page.goto('/login?next=%2Fsettings');
   await sendCode(page); await page.getByLabel('Email code', { exact: true }).fill('123456');

@@ -61,7 +61,7 @@ export default function NearbyPlaces() {
   return <>
     <button type="button" className={`button ${styles.trigger}`} disabled={busy} aria-busy={busy} aria-pressed={selected} onClick={begin}><Icon name="nearby" size={24} />{busy && !open ? 'Locating…' : 'Nearby Me'}</button>
     {error && !open && <p role="alert" className={styles.inlineError}>{error} <Link to="/map?view=map">Explore the Map</Link></p>}
-    <Modal open={open} onClose={close} labelledBy="nearby-title" describedBy="nearby-description" closeLabel="Close location prompt" contentClassName={styles.content}>
+    <Modal open={open} onClose={close} labelledBy="nearby-title" describedBy="nearby-description" closeLabel="Close Location Prompt" contentClassName={styles.content}>
       <Icon name="pin" size={42} />
       <h2 id="nearby-title">A Little Closer to You.</h2>
       <p id="nearby-description">Your browser will ask to share your location. We’ll use it once to open the map with places within {NEARBY_RADIUS_MILES} miles of you. You can decline and keep browsing.</p>

@@ -7,9 +7,15 @@ import Reveal from '../../components/Reveal/Reveal';
 import HeroMap from '../../components/HeroMap/HeroMap';
 import PlaceSearch from '../../components/PlaceSearch/PlaceSearch';
 import { categories } from '../../utilities/placeFilters';
+import { makersEnabled } from '../../utilities/makers';
+import MakerHome from './MakerHome';
 import styles from './home.module.scss';
 
 export default function Home() {
+  return makersEnabled ? <MakerHome /> : <PlacesHome />;
+}
+
+function PlacesHome() {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const search = event => {
@@ -24,7 +30,6 @@ export default function Home() {
     <main id="main-content" className={styles.home}>
       <section className={styles.hero} aria-labelledby="hero-title">
         <div className={styles.heroCopy}>
-          <p className={styles.heroIntro}><Icon name="map" size={22} />Your Guide to Plant-Loving Places</p>
           <h1 id="hero-title">A Little Closer<br />to <em>Nature.</em></h1>
           <p>Find independent herb shops, herbalists, and gardens near you.<br className={styles.desktopBreak} /> Explore places to visit, people to learn from,<br className={styles.desktopBreak} /> and workshops that bring you closer to plants.</p>
           <PlaceSearch id="home-search" className={styles.homeSearch} value={query} onChange={setQuery} onSubmit={search} buttonLabel="Explore the Map" mobileButtonLabel="Search" placeholder="City or place" />

@@ -68,3 +68,11 @@ verify_jwt = false
 [functions.business-journey]
 # Anonymous allowlisted events; origin checks and rate limits apply.
 verify_jwt = false
+
+[functions.maker-management]
+# Validates the access token and confirmed account before billing or media operations.
+verify_jwt = false
+
+[functions.admin-promo-codes]
+# Validates the user token and checks site_admins before any Stripe operation.
+verify_jwt = false

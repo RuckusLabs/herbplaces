@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { absoluteImage, canonicalUrl, publicRoutes, getPlaceSeo, getRouteSeo, serializeJson, shareImagePath, sitePageCards, siteShareImagePath, validSlug } from '../utilities/seo.js';
 import { renderPage, renderPlaceContent, renderRouteContent, renderSeoHead, renderSitemap, robotsText } from '../../scripts/seo/render.mjs';
+import { getPolicyPage, policyPages } from '../utilities/policyPages.js';
 
 const place = { id: 1, name: 'Moss & Fern', urlSlug: 'moss-and-fern', tagline: 'A little care, rooted in plants.', city: 'Denver', state: 'CO', address: '123 Main Street', zip: '80201', phone: '303-555-0142', website: 'https://example.com', description: 'Teas and community workshops.', photos: ['/assets/pages/home/hero.jpg'], coverPhoto: '/assets/pages/home/hero.jpg', category_ids: ['shops'], latitude: 39.7, longitude: -104.9, updated_at: '2026-10-19T12:00:00Z' };
 const template = '<html><head><!-- seo:start --><!-- seo:end --></head><body><div id="root"></div><script src="/app.js"></script></body></html>';
@@ -105,6 +106,30 @@ test('privacy and membership HTML includes usable full disclosures without JavaS
   assert.match(terms, /seven days of editing from the first failure/);
   assert.match(terms, /refund requests/);
   assert.ok(!terms.includes('Thrive'));
+});
+
+test('policy pages disclose promo codes independently of maker availability', () => {
+  const terms = publicRoutes.find(route => route.path === '/membership-terms');
+  const privacy = publicRoutes.find(route => route.path === '/privacy');
+  for (const makersEnabled of [false, true]) {
+    for (const promoCodesEnabled of [false, true]) {
+      const flags = { makersEnabled, promoCodesEnabled };
+      const html = renderRouteContent(terms, [], flags);
+      const disclosure = renderRouteContent(privacy, [], flags);
+      assert.equal(html.includes('Maker membership'), makersEnabled);
+      assert.equal(disclosure.includes('Maker profiles and uploads'), makersEnabled);
+      assert.equal(html.includes('Promo codes'), promoCodesEnabled);
+      assert.equal(disclosure.includes('Stripe processes promo codes'), promoCodesEnabled);
+      if (!promoCodesEnabled) continue;
+      assert.match(html, makersEnabled ? /Bloom and Maker use separate promo codes/ : /only to Bloom subscriptions/);
+      assert.match(html, /first invoice only or to every invoice/);
+      assert.match(html, /full discount can bring your total to \$0/);
+      assert.match(html, /payment method, add one in your billing settings before your first paid renewal/);
+      assert.match(html, /Deactivating a code stops new redemptions only/);
+    }
+  }
+  assert.equal(getPolicyPage('terms'), policyPages.terms);
+  assert.equal(getPolicyPage('privacy'), policyPages.privacy);
 });
 
 test('profiles without photos retain visit details without an invented listing image', () => {

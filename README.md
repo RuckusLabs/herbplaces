@@ -15,6 +15,14 @@ VITE_SUPABASE_ANON_KEY=your-public-anon-key
 
 Use a public Supabase anon key with appropriate row-level security policies, never a service-role key. Without Supabase configuration, the site renders normally and directory/account requests show an unavailable state. Restart Vite after changing environment variables.
 
+## Private Maker demo
+
+Run `npm run demo` with the public Supabase settings above, then open [the local preview](http://127.0.0.1:4186/). The server binds to this computer and reads the two public directory views. It builds into a temporary directory. Restart the command to pick up source changes.
+
+Search for “tea” to see mixed results, or open [Moss & Fern](http://127.0.0.1:4186/makers/moss-and-fern) to browse a full catalog. **Demo Tools** switches between visitor, maker, new member and promo admin sessions. **Reset Demo** clears this browser’s demo data. **Try Signup** accepts `MAKER100` for a complimentary membership. `BLOOM25` is reserved for Bloom.
+
+The three makers and their [product images](demo/artwork.md) are illustrative. The preview simulates sign-in, maker billing and promotions. Changes to profiles and favorites, including uploads and publishing, stay in browser storage. Do not use real credentials or payment details. Place listings, their public photos, and map tiles load over the network. The normal build omits the demo client and seed data.
+
 ## Address lookups disabled
 
 Automatic address lookups are removed: the place-management function makes no external geocoding requests. Existing confirmed coordinates are preserved; new or changed addresses need manual coordinate confirmation in admin Location Review. The hosted geocoding credential has already been removed, and `AUTOMATIC_GEOCODING_ENABLED=false` remains a safeguard for older function versions. Keep address lookup disabled; no Mapbox entitlement or replacement paid geocoder is needed.
@@ -69,6 +77,12 @@ If email confirmation is enabled, Supabase's allowed redirect URLs must include 
 
 Detail-page photo previews fit the whole image and cap their height at 480px on desktop and 360px on mobile, also respecting the viewport height. Tap a photo or choose View Full Image for a keyboard-accessible lightbox, with previous/next controls, fit-to-screen and original-size viewing, Escape dismissal, and focus restoration.
 
+
+## Maker profiles
+
+The [Maker membership and catalog](docs/maker-profiles.md) is an independent, disabled-by-default feature. A $50/month membership unlocks a maker profile and up to 20 products without a physical place. The separate Makers directory, account workspace and SEO export use `VITE_MAKERS_ENABLED`. Checkout uses `VITE_MAKER_CHECKOUT_ENABLED` in the site build and `MAKER_CHECKOUT_ENABLED` on the server. No hosted configuration is required for the local fixture tests.
+
+[Membership promo codes](docs/membership-promo-codes.md) cover Maker and Bloom with separate Stripe products, admin controls, and one-time or ongoing discounts up to 100%. Both promo flags default to off.
 
 ## Place ownership and subscriptions
 
@@ -129,7 +143,7 @@ References: [GitHub workflow dispatch API](https://docs.github.com/en/rest/actio
 
 ## Business growth tools
 
-See [Business growth rollout](docs/business-growth-rollout.md) for database/function deployment order, feature flags, privacy and retention, Bloom offerings and events, and verification. Bloom is the only paid plan; the separate Thrive offer has been retired.
+See [Business growth rollout](docs/business-growth-rollout.md) for database/function deployment order, feature flags, privacy and retention, Bloom offerings and events, and verification. Bloom is the only paid plan for a physical place. The separate Thrive offer has been retired.
 
 ## Unified account entry
 

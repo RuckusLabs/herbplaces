@@ -43,6 +43,28 @@ drop trigger if exists queue_site_rebuild on public.places;
 create trigger queue_site_rebuild after insert or update or delete on public.places
   for each statement execute function site_build_private.mark_dirty();
 
+-- Optional makers integration. Saving private drafts and routine Stripe
+-- reconciliation must not trigger a build when the public content is unchanged.
+do $$
+begin
+  if to_regclass('public.maker_profiles') is not null then
+    drop trigger if exists queue_maker_publication on public.maker_profiles;
+    create trigger queue_maker_publication after update of published on public.maker_profiles
+      for each row when (old.published is distinct from new.published)
+      execute function site_build_private.mark_dirty();
+    drop trigger if exists queue_maker_removal on public.maker_profiles;
+    create trigger queue_maker_removal after delete on public.maker_profiles
+      for each row when (old.published is not null)
+      execute function site_build_private.mark_dirty();
+    drop trigger if exists queue_maker_access on public.maker_memberships;
+    create trigger queue_maker_access after update on public.maker_memberships
+      for each row when (old.status is distinct from new.status
+        or old.refunded_invoice_ids is distinct from new.refunded_invoice_ids
+        or old.paid_until is distinct from new.paid_until)
+      execute function site_build_private.mark_dirty();
+  end if;
+end $$;
+
 create or replace function site_build_private.dispatch() returns void
 language plpgsql security definer set search_path = '' as $$
 declare

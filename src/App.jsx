@@ -10,7 +10,13 @@ import { AuthProvider } from './contexts/AuthContext';
 import { FavoritesProvider } from './hooks/useFavorites';
 import ManagementProvider from './contexts/ManagementProvider';
 import Seo from './components/Seo/Seo';
+import { promoCodesEnabled } from './utilities/promoCodesApi';
+import { makersEnabled } from './utilities/makers';
 
+const Makers = lazyPage(() => import('./pages/Makers/Makers'));
+const SearchResults = lazyPage(() => import('./pages/Home/SearchResults'));
+const MakerPlan = lazyPage(() => import('./pages/TheLittleGarden/MakerPlan'));
+const MyMaker = lazyPage(() => import('./pages/Makers/MyMaker'));
 const Settings = lazyPage(() => import('./pages/Settings/Settings'));
 const About = lazyPage(() => import('./pages/About/About'));
 const Help = lazyPage(() => import('./pages/Help/Help'));
@@ -27,6 +33,7 @@ const Login = lazyPage(() => import('./pages/Auth/Login'));
 const Register = lazyPage(() => import('./pages/Auth/Register'));
 const AccountRecovery = lazyPage(() => import('./pages/Auth/AccountRecovery'));
 const Admin = lazyPage(() => import('./pages/Management/Admin'));
+const AdminPromoCodes = lazyPage(() => import('./pages/Management/AdminPromoCodes'));
 const AdminBusinessGrowth = lazyPage(() => import('./pages/Management/AdminBusinessGrowth'));
 const BusinessWorkspace = lazyPage(() => import('./pages/Management/BusinessWorkspace'));
 const MyPlaces = lazyPage(() => import('./pages/Management/MyPlaces'));
@@ -43,6 +50,14 @@ function SavedPlacesRoute() {
 }
 
 const routes = [
+  ...(makersEnabled ? [
+    { path: '/search', element: <SearchResults /> },
+    { path: '/makers', element: <Makers /> },
+    { path: '/the-little-garden/maker', element: <MakerPlan /> },
+    { path: '/makers/:slug', element: <Makers /> },
+    { path: '/makers/:slug/:productSlug', element: <Makers /> },
+    { path: '/my-maker', element: <MyMaker /> },
+  ] : []),
   { path: '/', element: <Home /> },
   { path: '/map', element: <Map /> },
   { path: '/browse/*', element: <Browse /> },
@@ -68,6 +83,7 @@ const routes = [
   { path: '/my-places', element: <MyPlaces /> },
   { path: '/reports/unsubscribe', element: <ReportUnsubscribe /> },
   { path: '/admin', element: <Admin /> },
+  ...(promoCodesEnabled ? [{ path: '/admin/promo-codes', element: <AdminPromoCodes /> }] : []),
   { path: '/admin/business-growth', element: <AdminBusinessGrowth /> },
   { path: '/request-place', element: <RequestPlace /> },
   { path: '/privacy', element: <Policies mode="privacy" /> },
@@ -77,16 +93,17 @@ const routes = [
 function AppContent() {
   const { pathname } = useLocation();
   const ownerSetup = pathname.replace(/\/+$/, '') === '/the-little-garden/start';
+  const makerPage = makersEnabled && /^\/makers(?:\/[^/]+){0,2}\/?$/.test(pathname);
   const currentRoute = routes.find(route => route.path.includes(':') ? pathname.startsWith(route.path.split(':')[0]) : route.path === pathname);
   return <>
-    <Seo />
+    {!makerPage && <Seo />}
     <Nav variant={currentRoute?.navVariant || 'garden'} minimal={ownerSetup} />
     <ScrollToTop />
     <PageErrorBoundary key={pathname}>
     <Suspense fallback={<main id="main-content" className="route-loading" role="status">Finding your little place…</main>}>
       <Routes>
         {routes.map(route => <Route key={route.path} path={route.path} element={route.element} />)}
-        <Route path="*" element={<main id="main-content" className="container" style={{ paddingBottom: 80 }}><h1>A little off the beaten path.</h1><p>We couldn’t find that page. <Link to="/">Head back home</Link> or <Link to="/map">explore the directory</Link>.</p></main>} />
+        <Route path="*" element={<main id="main-content" className="container" style={{ paddingBottom: 80 }}><h1>A little off the beaten path.</h1><p>We couldn’t find that page. <Link to="/">Head Back Home</Link> or <Link to="/map">Explore the Directory</Link>.</p></main>} />
       </Routes>
     </Suspense>
     </PageErrorBoundary>

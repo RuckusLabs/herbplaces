@@ -1,3 +1,4 @@
+import { syncMakerCustomer } from '../_shared/makerBilling.ts';
 import { checked, json, required, serviceClient, stripeClient } from '../_shared/server.ts';
 import { reconcileSubscription } from '../_shared/billing.ts';
 import { findPlaceSubscription } from '../_shared/billingRecovery.js';
@@ -25,6 +26,21 @@ Deno.serve(async req => {
       }
       if (rows.length < 100) break;
       cursor = String(rows[rows.length - 1].place_id);
+    }
+    if (Deno.env.get('STRIPE_MAKER_PRICE_ID')) {
+      let after: string | null = null;
+      for (;;) {
+        let query = db.from('maker_memberships').select('user_id,stripe_customer_id')
+          .not('stripe_customer_id', 'is', null).order('user_id').limit(100);
+        if (after) query = query.gt('user_id', after);
+        const members = await checked(await query) || [];
+        for (const member of members) {
+          try { await syncMakerCustomer(db, stripe, member.stripe_customer_id); count++; }
+          catch { failures.push('maker:' + member.user_id); }
+        }
+        if (members.length < 100) break;
+        after = members[members.length - 1].user_id;
+      }
     }
     if (failures.length) console.error('Billing reconciliation failures', failures);
     return json({ reconciled: count, failures: failures.length }, failures.length ? 500 : 200);

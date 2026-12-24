@@ -23,9 +23,20 @@ import NearbyIcon from '../../assets/icons/nearby.svg?react';
 const brandIcons = { settings: SettingsIcon, 'sign-out': SignOutIcon, book: BookIcon, polaroid: PolaroidIcon, 'brand-clock': BrandClockIcon, shop: PlaceIcon, places: MapPlaceIcon, nearby: NearbyIcon, leaf: LeafIcon, sprout: SproutIcon, sun: BloomIcon, pin: LocationIcon, badge: BadgeIcon, heart: HeartIcon, lightbulb: LightbulbIcon, group: GroupIcon, community: CommunityIcon, sparkles: SparklesIcon, garden: GardenIcon, craft: CraftIcon };
 
 const paths = {
+  'line-leaf': <path d="M5 18C0 5 16 7 21 2c0 10-2 22-16 16Zm-2 4c3-6 6-8 12-12"/>,
+  'line-bag': <path d="M5 8h14l2 13H3zM9 10V6a3 3 0 0 1 6 0v4"/>,
+  'line-pin': <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></>,
+  'line-city': <path d="M2 21h20 M4 21V8h6m0 13V3h9v18 M7 12v1m0 3v1 M13 7h.5m2.5 0h.5M13 11h.5m2.5 0h.5M13 15h.5m2.5 0h.5 M14 21v-2h1v2" />,
+  'line-heart': <path d="M12 21 3.3 12C-2 4 7-1 12 6c5-7 14-2 8.7 6z"/>,
+  'line-shop': <path d="M3 10v11h18V10M2 10l2-7h16l2 7c0 3-4 4-5 0-1 3-4 3-5 0-1 3-4 3-5 0-1 4-5 3-5 0Zm7 11v-6h6v6"/>,
+  'line-clock': <><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></>,
+  'line-compass': <path d="M21 3 3 10l8 3 3 8zM11 13 21 3"/>,
+  'line-lens': <><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></>,
+  'line-arr': <path d="M3 12h18m-7-7 7 7-7 7"/>,
   'plan-story': <><path d="M5 3h10l4 4v14H5Z M14 3v5h5 M8 12h8 M8 16h6" /><path d="m8 7 2-2" /></>,
   'plan-gallery': <><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="8" cy="9" r="1.5" /><path d="m4 17 5-5 4 4 3-3 5 5" /></>,
   'plan-contact': <><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="8.5" cy="10" r="2" /><path d="M5.5 16c0-3 6-3 6 0 M14 9h4 M14 13h4 M14 17h2" /></>,
+  'plan-connections': <><path d="M16 6c0 3-4 7-4 7S8 9 8 6a4 4 0 0 1 8 0Z" /><circle cx="12" cy="6" r="1" /><circle cx="5" cy="18" r="3" /><circle cx="19" cy="18" r="3" /><path d="M8 18h8 M6 15l2-4 M18 15l-2-4" /></>,
   'plan-action': <><path d="m5 3 3 16 4-6 6-4L5 3Z M12 13l5 7 M17 3v2 M21 7h-2" /></>,
   'plan-announcement': <><path d="m4 9 13-5v15L4 14Z M4 9H2v5h2 M6 15l2 6h4l-3-5 M20 8l2-1 M20 15l2 1" /></>,
   'plan-report': <><path d="M4 3v18h17 M8 17v-5 M13 17V7 M18 17V4" /><path d="m8 7 4-3" /></>,

@@ -116,7 +116,7 @@ export default function RequestPlace({ embedded = false }) {
       {passwordlessEnabled && stage === 'account' && !user ? <>
         {summary}
         <EmailCodeForm key={accountMode} registering={accountMode === 'signup'} destination={`${pathname}${search}`} verifyLabel="Verify & Send Request" onBusyChange={setBusy} onVerified={() => submit(null, true)} />
-        <button className={styles.accountSwitch} type="button" disabled={busy} onClick={() => setAccountMode(accountMode === 'signup' ? 'signin' : 'signup')}>{accountMode === 'signup' ? 'Already have an account? Sign in here' : 'New here? Create a free account'}</button>
+        <button className={styles.accountSwitch} type="button" disabled={busy} onClick={() => setAccountMode(accountMode === 'signup' ? 'signin' : 'signup')}>{accountMode === 'signup' ? 'Already Have an Account? Sign In Here' : 'New Here? Create a Free Account'}</button>
       </> : <form className={styles.form} onSubmit={submit}>
         {stage === 'details' ? <fieldset className={styles.flowFields} disabled={busy}>
           <label>Place name<input required minLength={2} maxLength={200} value={draft.name} onChange={update('name')} autoComplete="organization" /></label>
@@ -127,12 +127,12 @@ export default function RequestPlace({ embedded = false }) {
         {stage === 'account' && !user && <fieldset className={styles.flowFields} disabled={busy} aria-label="Your account">
           <label>Account email<input type="email" autoComplete="email" value={accountEmail} onChange={event => setAccountEmail(event.target.value)} required maxLength={254} /></label>
           <label>{accountMode === 'signup' ? 'Create a password' : 'Password'}<input type="password" autoComplete={accountMode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} required minLength={6} /></label>
-          {accountMode === 'signup' && <label className={styles.check}><input type="checkbox" required /> <span>I agree to the <Link to="/membership-terms">membership terms</Link> and have read the <Link to="/privacy">privacy policy</Link>.</span></label>}
+          {accountMode === 'signup' && <label className={styles.check}><input type="checkbox" required /> <span>I agree to the <Link to="/membership-terms">Membership Terms</Link> and have read the <Link to="/privacy">Privacy Policy</Link>.</span></label>}
         </fieldset>}
         {error && <p role="alert" className={styles.error}>{error}</p>}
         {authLoading ? <p role="status">Checking your account…</p> : user && !user.email_confirmed_at ? <><p>Confirm your email to send your request.</p><Link className="button" to={`/auth/resend-confirmation?next=${destination}`}>Send Confirmation Email</Link></>
           : <button className="button" disabled={busy}>{busy ? 'Please Wait…' : user ? 'Send Listing Request' : stage === 'details' ? 'Continue' : accountMode === 'signup' ? 'Create Account & Send Request' : 'Sign In & Send Request'}</button>}
-        {stage === 'account' && !user && <button className={styles.accountSwitch} type="button" disabled={busy} onClick={() => { setAccountMode(accountMode === 'signup' ? 'signin' : 'signup'); setError(''); }}>{accountMode === 'signup' ? 'Already have an account? Sign in here' : 'New here? Create a free account'}</button>}
+        {stage === 'account' && !user && <button className={styles.accountSwitch} type="button" disabled={busy} onClick={() => { setAccountMode(accountMode === 'signup' ? 'signin' : 'signup'); setError(''); }}>{accountMode === 'signup' ? 'Already Have an Account? Sign In Here' : 'New Here? Create a Free Account'}</button>}
       </form>}
       <p className={styles.small}>We review each request. No payment is taken.</p>
     </div>}

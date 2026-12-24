@@ -1,3 +1,4 @@
+import { makerOffer } from '../../supabase/functions/_shared/makerBilling.js';
 import { bloomOffer } from '../../supabase/functions/_shared/billingCatalog.js';
 
 // Shared by the interactive pages and their search-readable HTML export.
@@ -18,7 +19,7 @@ export const policyPages = {
         ['Stripe handles checkout, payment methods, and invoices. Our system stores Stripe customer and subscription references and subscription status; our forms do not collect card numbers.'],
       ] },
       { heading: 'Website usage, maps, and community emails', paragraphs: [
-        ['The site loads Simple Analytics to measure website usage. See ', { text: 'Simple Analytics privacy information', href: 'https://www.simpleanalytics.com/privacy-policy' }, '.'],
+        ['The site loads Simple Analytics to measure website usage. See ', { text: 'Simple Analytics Privacy Information', href: 'https://www.simpleanalytics.com/privacy-policy' }, '.'],
         ['When business activity reporting is enabled, we count profile views and clicks on website, phone, directions, offering, event, and announcement links. We store the action type, listing and item references, timestamp, random event reference, and a daily-changing keyed hash of the request IP to limit repeat actions and abuse. Raw IP addresses and full destination URLs are not stored in these activity records. Records are retained for up to 90 days, and approved managers can view aggregate reports for their own listings. Activity collection honors the browser Do Not Track setting. Our infrastructure providers may separately process standard request logs.'],
         ['When business journey measurement is enabled, we count plan views, plan actions, business selections, and listing-request starts using a random tab-session reference that expires after 30 minutes. Only fixed plan, device, and entry labels are collected; search text, full URLs, emails, and raw IP addresses are not included in these analytics records. Anonymous interest records are removed after 90 days when collection runs. Do Not Track prevents optional browser measurement. Separate system milestones record ownership, checkout, paid access, and publishing activity without relying on a browser success page.'],
         ['Maps are rendered with MapLibre GL JS using OpenFreeMap tiles. Loading a map makes browser requests to OpenFreeMap. When you choose Nearby Me, your browser asks for location permission and uses your location to show nearby results. Location coordinates can appear in the resulting page URL; take care when sharing it.'],
@@ -38,7 +39,7 @@ export const policyPages = {
         ['Ownership verification is independent of payment and is not an endorsement of medical advice, products, or services. Contact us about disputed ownership or inaccurate information.'],
       ] },
       { heading: 'Bloom subscriptions', paragraphs: [
-        [`The Bloom launch offer is ${bloomOffer.label}, billed in USD. Checkout shows the charge before you pay. Each place has its own subscription, covering its approved managers. Only its billing contact can manage payment details. Bloom enables richer listing edits, photo uploads, up to 10 products or services, up to 10 workshops or events, and activity insights; it does not guarantee traffic, sales, search rankings, or promotional placements.`],
+        [`The Bloom launch offer is ${bloomOffer.label}, billed in USD. Checkout shows the charge before you pay. Each place has its own subscription, covering its approved managers. Only its billing contact can manage payment details. Bloom enables richer listing edits, photo uploads, up to 10 products or services, up to 10 workshops or events, and activity insights. After ownership verification, Bloom includes one Instagram feature and one TikTok feature. We’ll introduce you to local makers when there’s a fit. We can’t guarantee traffic, sales or search rankings.`],
         ['Subscriptions renew monthly until canceled. Use My Places → Manage Billing with Stripe to cancel the next renewal. Period-end cancellation retains editing through the paid period. Eligible failed renewals allow seven days of editing from the first failure, after which editing pauses until payment is resolved. Published content remains visible.'],
       ] },
       { heading: 'Refunds', paragraphs: [
@@ -54,3 +55,39 @@ export const policyPages = {
     ],
   },
 };
+
+function makerSection(mode, includePromoCodes) {
+  return mode === 'privacy'
+    ? { heading: 'Maker profiles and uploads', paragraphs: [
+      ['We store drafts separately from published profiles. Published profiles, product details and search previews can appear in the Makers directory, search results and shared links. Anyone with a direct link can view an uploaded photo or video, including while it is in a draft or after it leaves the profile.'],
+      ['If a membership ends, we keep the draft and the last published product collection for renewal. Products disappear from the directory while the published profile remains visible. Search and share previews may take longer to update. Contact ', support, ' to request removal of stored media.'],
+    ] }
+    : { heading: 'Maker membership', paragraphs: [
+      [`A Maker membership is ${makerOffer.label} USD, plus applicable tax. It covers one business profile per account. ${includePromoCodes ? 'An active membership' : 'Payment'} unlocks editing and direct publishing without a place claim. You can feature up to 20 products and link shoppers to your own store. The maker handles purchases, shipping and product support.`],
+      ['Each maker receives one Instagram feature and one TikTok feature. We’ll introduce you to independent shop owners when there’s a fit. Each shop decides which products to stock.'],
+      ['Your membership renews monthly until canceled. Use My Maker Profile to manage billing. If you cancel at the end of a billing period, you keep access through the paid term. When access ends, editing pauses and products are hidden until renewal. Your published profile stays visible unless you unpublish it. Unpublishing does not cancel your membership.'],
+    ] };
+}
+
+function promoCodeSection(mode, includeMakers) {
+  if (mode === 'privacy') return { heading: 'Promo codes', paragraphs: [
+    ['Stripe processes promo codes you enter at checkout. We use invoice and discount details from Stripe to verify your membership, including when a discount covers the full price.'],
+  ] };
+  const plans = includeMakers ? 'Bloom and Maker use separate promo codes. Each code works only for its named plan.' : 'Bloom promo codes apply only to Bloom subscriptions.';
+  return { heading: 'Promo codes', paragraphs: [
+    [`${plans} Enter your code in Stripe Checkout and review the total before subscribing.`],
+    ['A code can reduce the price by a percentage or a fixed USD amount, up to the full price. The discount applies to the first invoice only or to every invoice for that subscription, depending on the offer. After a first-invoice discount, renewals return to the regular monthly price plus applicable tax.'],
+    ['A full discount can bring your total to $0. If checkout didn’t collect a payment method, add one in your billing settings before your first paid renewal.'],
+    ['Codes may have an expiration date or a redemption limit. Deactivating a code stops new redemptions only. Discounts already applied continue for their original duration.'],
+  ] };
+}
+
+// The app and the static export share the same independent feature switches.
+export function getPolicyPage(mode, includeMakers = false, includePromoCodes = false) {
+  const page = policyPages[mode];
+  if (!includeMakers && !includePromoCodes) return page;
+  const additions = [];
+  if (includeMakers) additions.push(makerSection(mode, includePromoCodes));
+  if (includePromoCodes) additions.push(promoCodeSection(mode, includeMakers));
+  return { ...page, sections: [...page.sections.slice(0, 2), ...additions, ...page.sections.slice(2)] };
+}

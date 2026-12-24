@@ -22,8 +22,21 @@ test('hero pins use real coordinates, keep the introduction clear, and group nea
 
 test('mobile pins remain inside the map and every valid listing belongs to one group', () => {
   const layout = getHeroMapLayout(places, 375, 325, true);
+  assert.equal(layout.focusX, 375 / 2);
   assert.deepEqual(layout.groups.flatMap(group => group.places.map(place => place.id)).sort(), [1, 2, 3, 4]);
   for (const group of layout.groups) assert.ok(group.x >= 54 && group.x <= 321 && group.y >= 71 && group.y <= 241);
+});
+
+test('desktop hero pins and zoom focus keep clear of the search field on narrow and wide screens', () => {
+  for (const width of [761, 820, 1024, 1440, 2560]) {
+    const layout = getHeroMapLayout(places, width, 670);
+    const left = Math.max(width * .48, width * .46 + 44);
+    const right = width - 90;
+    assert.equal(layout.focusX, (left + right) / 2);
+    for (const group of layout.groups) {
+      assert.ok(group.x >= left - 1 && group.x <= right + 1, `Pin x=${group.x} at width ${width}`);
+    }
+  }
 });
 
 test('missing and invalid locations are omitted; an empty map still has a finite camera', () => {

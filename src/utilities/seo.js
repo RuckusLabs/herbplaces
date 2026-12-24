@@ -2,6 +2,9 @@ import { planPages } from './planPages.js';
 import { getPlaceCategories } from './placeFilters.js';
 import { getPlacePhotos, getWebsiteUrl } from './placeDetails.js';
 import { openingHoursSchema } from './openingHoursSchema.js';
+import { makerLink, makerPath, makersEnabled } from './makers.js';
+import { makerOffer } from '../../supabase/functions/_shared/makerBilling.js';
+import { bloomOffer } from '../../supabase/functions/_shared/billingCatalog.js';
 
 export const SITE_ORIGIN = 'https://littleherbplaces.com';
 export const SITE_NAME = 'Little Herb Places';
@@ -50,20 +53,80 @@ export function shareImagePath(place) {
   return `/og/places/${place.urlSlug}-${cardHash(input)}.jpg`;
 }
 
-export function getRouteSeo(pathname, search = '') {
+export const makersDirectory = {
+  path: '/makers', title: `Independent Herbal Makers & Products | ${SITE_NAME}`, heading: 'Meet the Makers',
+  description: 'Explore herbal products from independent makers. Discover their stories, browse their collections, and shop directly with each maker.',
+};
+
+export const makerPlanRoute = {
+  path: '/the-little-garden/maker',
+  title: `Maker Membership for Herbal Businesses | ${SITE_NAME}`,
+  description: `Showcase up to 20 products for ${makerOffer.label} plus applicable tax. Get one Instagram feature, one TikTok feature and introductions to retailers when there’s a fit.`,
+  shareCard: {
+    slug: 'maker', name: 'Maker membership', tagline: 'Introduce your herbal products to new customers, even without a storefront.',
+    button: 'Explore Maker', photo: '/assets/makers/0.jpg',
+  },
+};
+
+export function getRouteSeo(pathname, search = '', includeMakers = makersEnabled) {
   const path = normalizePath(pathname);
-  const route = publicRoutes.find(item => item.path === path);
+  const searchPage = includeMakers && path === '/search';
+  const route = searchPage
+    ? { title: `Search Results | ${SITE_NAME}`, description: 'Search local places, independent makers and their products.' }
+    : publicRoutes.find(item => item.path === path) || (includeMakers && [makersDirectory, makerPlanRoute].find(item => item.path === path));
   const placeRoute = path.startsWith('/place/') && validSlug(path.slice('/place/'.length));
-  const shareCard = sitePageCards.find(page => page.path === path) || sitePageCards[0];
+  const shareCard = route?.shareCard || sitePageCards.find(page => page.path === path) || sitePageCards[0];
   const title = route?.title || (shareCard.path === path ? `${shareCard.name} | ${SITE_NAME}` : SITE_NAME);
+  const description = includeMakers && path === '/the-little-garden'
+    ? `Compare free listing corrections, Bloom at $${bloomOffer.amount / 100}/month per place and Maker at ${makerOffer.label} for businesses selling online. Applicable tax is additional.`
+    : route?.description || shareCard.tagline || DEFAULT_DESCRIPTION;
   const params = new URLSearchParams(search);
-  const filtered = path === '/map' && [...params.keys()].some(key => ['q', 'category', 'lat', 'lng', 'bounds', 'place', 'page'].includes(key));
-  return { title, description: route?.description || shareCard.tagline || DEFAULT_DESCRIPTION, canonical: canonicalUrl(path), image: `${SITE_ORIGIN}${siteShareImagePath(shareCard)}`, imageAlt: `${shareCard.name} — ${SITE_NAME}`,
-    robots: !route && !placeRoute || filtered ? 'noindex,follow' : 'index,follow', type: 'website',
+  const filtered = (path === '/map' || path === '/makers') && [...params.keys()].some(key => ['q', 'category', 'lat', 'lng', 'bounds', 'place', 'page'].includes(key));
+  return { title, description, canonical: canonicalUrl(path), image: `${SITE_ORIGIN}${siteShareImagePath(shareCard)}`, imageAlt: `${shareCard.name} — ${SITE_NAME}`,
+    robots: searchPage || (!route && !placeRoute) || filtered ? 'noindex,follow' : 'index,follow', type: 'website',
     structuredData: path === '/' ? { '@context': 'https://schema.org', '@graph': [
       { '@type': 'Organization', '@id': `${SITE_ORIGIN}/#organization`, name: SITE_NAME, url: `${SITE_ORIGIN}/`, logo: `${SITE_ORIGIN}/assets/little-herb-places-logo.svg` },
       { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, name: SITE_NAME, url: `${SITE_ORIGIN}/`, publisher: { '@id': `${SITE_ORIGIN}/#organization` } },
     ] } : null };
+}
+
+export function getMakerSeo(maker, product = null) {
+  const item = product || maker;
+  const profile = canonicalUrl(makerPath(maker));
+  const canonical = canonicalUrl(makerPath(maker, product));
+  const name = maker.name || 'Your business';
+  const label = product ? `${product.name || 'Your product'} by ${name}` : name;
+  const title = item.seo_title?.trim() || `${label} | ${SITE_NAME}`;
+  const description = item.seo_description?.trim() || shorten(item.tagline || item.description || `Discover ${label} on ${SITE_NAME}.`);
+  const logo = makerLink(maker.logo);
+  const banner = makerLink(maker.banner);
+  const website = makerLink(maker.website);
+  const photos = product?.images?.filter(photo => makerLink(photo.url)) || [];
+  const image = makerLink(photos[0]?.url) || banner || logo;
+  const organization = {
+    '@type': 'Organization', '@id': `${profile}#maker`, name: maker.name, url: profile,
+    ...(logo && { logo }), ...(banner && { image: banner }), ...(website && { sameAs: [website] }),
+  };
+  const entity = product ? {
+    '@type': 'Product', '@id': `${canonical}#product`, name: product.name, url: canonical, description: product.description || description,
+    brand: organization, ...(photos.length && { image: photos.map(photo => makerLink(photo.url)) }),
+    ...(product.price && { offers: {
+      '@type': 'Offer', price: product.price, priceCurrency: 'USD', seller: { '@id': organization['@id'] },
+      url: makerLink(product.buy_url) || website || canonical,
+    } }),
+  } : { ...organization, description: maker.description || description };
+  const crumbs = [[SITE_NAME, `${SITE_ORIGIN}/`], ['Makers', canonicalUrl('/makers')], [maker.name, profile]];
+  if (product) crumbs.push([product.name, canonical]);
+  return {
+    title, description, canonical, type: product ? 'product' : 'website', robots: 'index,follow',
+    image: image || `${SITE_ORIGIN}${siteShareImagePath(sitePageCards[0])}`, customImage: !!image,
+    imageAlt: photos[0]?.alt || (photos.length ? label : image ? maker.name : SITE_NAME),
+    structuredData: { '@context': 'https://schema.org', '@graph': [
+      entity,
+      { '@type': 'WebPage', '@id': canonical, name: title, url: canonical, description, mainEntity: { '@id': entity['@id'] } },
+      { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })) },
+    ] },
+  };
 }
 
 export function getPlaceSeo(place) {
