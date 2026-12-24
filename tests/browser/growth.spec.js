@@ -359,7 +359,10 @@ test('highlights sections stay in a left menu that owners can hide and reopen',a
  const menu=dialog.getByRole('navigation',{name:'Highlights sections'});
  if(isMobile)await dialog.getByRole('button',{name:'Show Section Menu',exact:true}).click();
  await expect(menu).toBeVisible();
- const buttons=menu.getByRole('button');const first=await buttons.first().boundingBox();const last=await buttons.last().boundingBox();expect(Math.abs(first.x-last.x)).toBeLessThan(2);expect(last.y).toBeGreaterThan(first.y);
+ // The opening dialog scales. Measure both buttons in the same animation frame.
+ const [first,last]=await menu.getByRole('button').evaluateAll(buttons=>
+   [buttons[0],buttons.at(-1)].map(button=>{const {x,y}=button.getBoundingClientRect();return {x,y};}));
+ expect(Math.abs(first.x-last.x)).toBeLessThan(2);expect(last.y).toBeGreaterThan(first.y);
  await dialog.getByRole('button',{name:'Hide Section Menu',exact:true}).click();await expect(menu).toBeHidden();
  await dialog.getByRole('button',{name:/Tea consultation.*Edit/}).click();await dialog.getByLabel('Button Text',{exact:true}).fill('Book Your Tea');
  await chooseHighlightsSection(dialog,'Workshops & Events 1');await chooseHighlightsSection(dialog,'Products & Services 1');await expect(dialog.getByLabel('Button Text',{exact:true})).toHaveValue('Book Your Tea');
