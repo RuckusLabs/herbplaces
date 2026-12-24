@@ -1,0 +1,1 @@
+import{j as o}from"./index-BrILPtwR.js";import{A as r}from"./AuthForm-D0gDSNyh.js";import"./EmailCodeForm-B3yRIFAB.js";import"./auth.module-DpPyRM1G.js";function p(){return o.jsx(r,{mode:"login"})}export{p as default};
