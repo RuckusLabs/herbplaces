@@ -2,12 +2,13 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getPlacesSnapshot, subscribeToPlaces, refreshPlaces } from '../utilities/placesStore';
 
-export default function usePlaces(enabled = true) {
+export default function usePlaces(enabled = true, { refreshOnSearch = true } = {}) {
   const state = useSyncExternalStore(subscribeToPlaces, getPlacesSnapshot);
   const { pathname, search } = useLocation();
+  const searchKey = refreshOnSearch ? search : '';
   useEffect(() => {
     if (enabled) refreshPlaces();
-  }, [enabled, pathname, search]);
+  }, [enabled, pathname, searchKey]);
   useEffect(() => {
     if (!enabled) return;
     const focus = () => refreshPlaces();

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Wildflower Goods</title>
+  <circle cx="100" cy="100" r="100" fill="#cedfe6"/>
+  <circle cx="100" cy="100" r="92" fill="#fff4df" stroke="#587691" stroke-width="2"/>
+  <g fill="#183552" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="30">
+    <text x="100" y="66" textLength="137" lengthAdjust="spacingAndGlyphs">Wildflower</text>
+    <text x="100" y="95">Goods</text>
+  </g>
+  <g fill="#61733d" stroke="#485937" stroke-linecap="round">
+    <path fill="none" stroke-width="3" d="M98 169Q95 145 107 126M98 160Q94 152 82 149M99 154Q102 148 115 145"/>
+    <path d="M91 152C73 154 66 144 58 137Q81 134 91 152ZM105 150Q113 133 137 139Q123 150 105 150Z"/>
+    <path fill="none" stroke="#fff4df" d="M88 150L67 141M109 148L128 141"/>
+  </g>
+  <g transform="translate(106 122)" fill="#eca22c" stroke="#a95116" stroke-width="1">
+    <g id="petals">
+      <path d="M0 0Q-10-21 0-20Q9-19 0 0ZM0 0Q10 21 0 20Q-9 19 0 0Z"/>
+      <path fill="#da751c" transform="rotate(30)" d="M0 0Q-10-18 0-18Q9-17 0 0ZM0 0Q10 18 0 18Q-9 17 0 0Z"/>
+    </g>
+    <use href="#petals" transform="rotate(60)"/>
+    <use href="#petals" transform="rotate(120)"/>
+    <circle r="6" fill="#753f22"/>
+    <path stroke="#ffce55" stroke-width="2" stroke-linecap="round" d="M-2 0h.1M1-2h.1M2 2h.1"/>
+  </g>
+</svg>

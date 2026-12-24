@@ -1,64 +1,83 @@
 .search {
-  container-type: inline-size;
+  position: relative;
+  &:focus-within { z-index: 5; }
   display: flex;
   flex-flow: row wrap;
   align-items: center;
-  gap: 8px;
-  padding: 9px;
-  background: #fff;
-  border: 1px solid rgba(var(--tertiary-color), .2);
-  border-radius: 26px;
-  box-shadow: 0 5px 20px rgba(var(--tertiary-color), .06);
-  min-width: 0;
-  &:has(input:focus) { outline: 2px solid rgba(var(--tertiary-color), .78); outline-offset: 3px; }
-  > button {
+  gap: 14px;
+  container-type: inline-size;
+  > button:global(.button), .control button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 12px;
     margin: 0;
-    font-size: 12px;
-    padding: 9px 16px;
-    min-height: 44px;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #1c432c;
+    box-shadow: none;
     &:focus-visible { outline-offset: 2px; }
+    &:hover { translate: none; }
   }
+  > button:global(.button) {
+    background: white;
+    border: 1px solid #bacbb9;
+    padding: 17px 23px;
+    gap: 9px;
+    svg { width: 19px; height: 19px; }
+    &[aria-pressed='true'] { background: #e4edda; border-color: rgb(var(--tertiary-color)); }
+    &[aria-pressed='false']:not(:disabled):hover { background: #f4f7ee; }
+  }
+}
+.control {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 7px 6px 19px;
+  border-radius: 50px;
+  border: 1px solid #adbea8;
+  background: #fff;
+  &:has(input:focus) { outline: 2px solid rgba(var(--tertiary-color), .78); outline-offset: 3px; }
 }
 .field {
   display: flex;
   align-self: center;
   align-items: center;
+  font-weight: 400;
   flex: 1;
   min-width: 0;
-  font-weight: 400;
-  gap: 8px;
-  padding-left: 6px;
-  > svg { flex-shrink: 0; }
+  gap: 10px;
+  svg { flex-shrink: 0; }
   input {
-    min-width: 0;
     width: 100%;
-    border: 0;
+    min-width: 0;
     padding: 8px 0;
+    border: 0;
     background: transparent;
-    font-size: 14px;
-    color: rgb(var(--tertiary-color));
-    &::placeholder { color: rgba(var(--tertiary-color), .78); opacity: 1; }
+    font-size: 16px;
+    color: #254d30;
+    &::placeholder { color: #6c736b; opacity: 1; }
   }
 }
 @supports selector(:has(input:focus)) {
   .field input:focus { outline: none; }
 }
-
 .mobileButtonLabel { display: none; }
-@media (max-width: 760px) {
-  .field input { font-size: 16px; }
+@media (max-width: 680px) { .search { gap: 8px; } }
+@container (max-width: 610px) {
+  .control { position: static; padding: 5px 5px 5px 15px; gap: 6px; }
+  .field input::placeholder { font-size: 14px; }
+  .search .control button { padding: 10px 13px; font-size: 13px; }
+  .field > svg, .control > button svg { display: none; }
+  .search > button:global(.button) { font-size: 12px; gap: 5px; padding: 11px; svg { width: 15px; height: 15px; } }
   .desktopButtonLabel { display: none; }
   .mobileButtonLabel { display: inline; }
 }
-
-// The homepage search sits in a narrower column than the directory search.
-@container (max-width: 445px) {
-  .field { flex-basis: 100%; }
-  .search > button { flex: 1 1 0; padding-inline: 6px; gap: 6px; }
-  .desktopButtonLabel { display: none; }
-  .mobileButtonLabel { display: inline; }
+@container (max-width: 337px) {
+  .search > button:global(.button) { font-size: 0; gap: 0; padding: 10px; svg { width: 22px; height: 22px; } }
 }

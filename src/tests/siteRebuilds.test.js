@@ -85,3 +85,26 @@ test('setup is repeatable and the queue and dispatch stay private', async () => 
     await assert.rejects(db.query('select site_build_private.dispatch()'), /permission denied/);
   } finally { await db.close(); }
 });
+
+test('optional maker triggers request a rebuild for published changes and payment changes only', async () => {
+  const db = await database();
+  try {
+    await db.exec(`
+      create table public.maker_profiles(draft jsonb, published jsonb);
+      create table public.maker_memberships(status text, refunded_invoice_ids text[], paid_until timestamptz, sync_version int);
+    `);
+    await db.exec(setupSql);
+    await db.exec(setupSql);
+    await db.exec(`
+      insert into public.maker_profiles values ('{}',null);
+      update public.maker_profiles set draft = '{"name":"Test"}', published = null;
+      insert into public.maker_memberships values ('active','{}',now(),0);
+      update public.maker_memberships set sync_version = 1;`);
+    assert.equal((await queue(db)).dirty_at, null);
+    for (const sql of ["update public.maker_profiles set published = draft", "update public.maker_memberships set status='canceled'", 'delete from public.maker_profiles']) {
+      await db.exec(sql);
+      assert.ok((await queue(db)).dirty_at);
+      await db.exec('update site_build_private.queue set dirty_at = null');
+    }
+  } finally { await db.close(); }
+});

@@ -6,7 +6,7 @@ test('place metadata is unique and updates during client navigation', async ({ p
   await page.route('**/rest/v1/**', route => route.fulfill({ json: [place] }));
   await page.goto('/place/moss-and-fern/');
   await expect(page.getByRole('heading', { name: 'Moss & Fern', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Save to favorites', exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save to Favorites', exact: true }).first()).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://littleherbplaces.com/place/moss-and-fern/');
   await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);

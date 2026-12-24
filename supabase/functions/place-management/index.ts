@@ -1,3 +1,4 @@
+import { checkoutPromoOptions } from '../_shared/promoCodes.js';
 import { authenticated, checked, corsHeaders, allowedOrigin, json, required, serviceClient, stripeClient } from '../_shared/server.ts';
 import { reconcileSubscription } from '../_shared/billing.ts';
 import { validateCheckoutPrice } from '../_shared/billingCatalog.js';
@@ -101,6 +102,7 @@ Deno.serve(async req => {
         return json({ url: session.url }, 200, headers);
       }
       const session = await stripe.checkout.sessions.create({
+        ...checkoutPromoOptions(Deno.env.get('PROMO_CODES_ENABLED') === 'true'),
         integration_identifier: 'littleherbplaces_bloom_mbuchtuv',
         mode: 'subscription', customer: customerId, line_items: [{ price: required('STRIPE_BLOOM_PRICE_ID'), quantity: 1 }],
         ...taxOptions,

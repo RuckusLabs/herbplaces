@@ -3,16 +3,23 @@ import PropTypes from 'prop-types';
 import FavoriteButton from '../FavoriteButton/FavoriteButton';
 import Icon from '../Icons/Icon';
 import PlaceBadge from '../PlaceBadge/PlaceBadge';
+import { getPlaceCategories } from '../../utilities/placeFilters';
+import { getPlacePhotos } from '../../utilities/placeDetails';
 import styles from './placeCard.module.scss';
 
-export default function PlaceCard({ place, compact = false }) {
+const kinds = { shops: 'Herb shop', gardens: 'Garden', herbalists: 'Herbalist', workshops: 'Classes' };
+
+export default function PlaceCard({ place, compact = false, directory }) {
+  const category = getPlaceCategories(place)[0];
+  const location = [place.city, place.state].filter(Boolean).join(', ');
+  const state = directory ? { directory } : undefined;
   return (
-    <article className={`${styles.card} ${compact ? styles.compact : ''}`}>
+    <article id={directory ? `result-${place.urlSlug}` : undefined} className={`${styles.card} ${compact ? styles.compact : ''}`}>
       <div className={styles.imageWrap}>
-        <Link to={`/place/${place.urlSlug}`} tabIndex={-1} aria-hidden="true">
+        <Link to={`/place/${place.urlSlug}`} state={state} tabIndex={-1} aria-hidden="true">
           <img
             className={styles.coverPhoto}
-            src={place.coverPhoto || '/assets/pages/home/hero.jpg'}
+            src={place.coverPhoto || getPlacePhotos(place)[0] || '/assets/pages/home/hero.jpg'}
             alt=""
             loading="lazy"
             decoding="async"
@@ -29,11 +36,11 @@ export default function PlaceCard({ place, compact = false }) {
         <PlaceBadge place={place} className={styles.recognition} />
       </div>
       <div className={styles.content}>
-        <p className={styles.location}><Icon name="pin" size={19} />{[place.city, place.state].filter(Boolean).join(', ')}</p>
-        <h3><Link to={`/place/${place.urlSlug}`}>{place.name}<Icon name="arrow" size={20} /></Link></h3>
+        <p className={styles.location}>{location && <><Icon name="line-pin" size={15} />{location}</>}{category && <span>{kinds[category.id]}</span>}</p>
+        <h3><Link to={`/place/${place.urlSlug}`} state={state}>{place.name}</Link></h3>
         {place.tagline && <p className={styles.tagline}>{place.tagline}</p>}
       </div>
     </article>
   );
 }
-PlaceCard.propTypes = { place: PropTypes.object.isRequired, compact: PropTypes.bool };
+PlaceCard.propTypes = { place: PropTypes.object.isRequired, compact: PropTypes.bool, directory: PropTypes.object };

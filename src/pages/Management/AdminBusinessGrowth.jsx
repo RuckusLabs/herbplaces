@@ -26,7 +26,7 @@ export default function AdminBusinessGrowth() {
   return <main id="main-content" className={pageStyles.page}>
     <Helmet><title>Business Growth | Admin | Little Herb Places</title><meta name="robots" content="noindex,nofollow" /></Helmet>
     <Link to="/admin">← Directory Admin</Link><h1>Business Growth</h1>
-    {authLoading || management.loading ? <p role="status">Checking admin access…</p> : !allowed ? <p>Administrator access is required. <Link to="/login?next=%2Fadmin%2Fbusiness-growth">Sign in</Link>.</p> : <>
+    {authLoading || management.loading ? <p role="status">Checking admin access…</p> : !allowed ? <p>Administrator access is required. <Link to="/login?next=%2Fadmin%2Fbusiness-growth">Sign In</Link>.</p> : <>
       <p>Review business interest, recorded subscription stages, and listing completeness.</p><button className="button" onClick={() => setAttempt(value => value + 1)}>Refresh Business Growth</button>
       {error && <p role="alert" className={styles.error}>{error}</p>}
       {!businessJourneyEnabled && <p>Business measurement is not enabled yet.</p>}

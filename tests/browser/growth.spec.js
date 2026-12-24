@@ -75,8 +75,8 @@ test('monthly business report emails require opt-in and can be stopped independe
 
 test('the plan comparison offers Bloom and free listings without signup or Thrive links',async({page})=>{
  await site(page);await page.goto('/the-little-garden');
- await expect(page.getByRole('heading',{name:'Bloom',exact:true,level:3})).toBeVisible();
- await expect(page.getByRole('heading',{name:'Business Listing',exact:true,level:3})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Bloom',exact:true,level:2})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Just need to update a listing?',exact:true,level:2})).toBeVisible();
  await expect(page.locator('a[href*="/thrive"], a[href*="/register"], a[href*="/sprout"]')).toHaveCount(0);
 });
 
@@ -103,7 +103,7 @@ test('report advice opens the relevant announcement field and setup is visible w
 
 test('report action links preserve the requested edit across sign-in',async({page})=>{
   await site(page);await page.goto('/place/moss-apothecary?business=announcement');
-  await expect(page.getByRole('link',{name:'Sign in to open your business tools',exact:true})).toHaveAttribute('href','/login?next=%2Fplace%2Fmoss-apothecary%3Fbusiness%3Dannouncement');
+  await expect(page.getByRole('link',{name:'Sign In to Open Your Business Tools',exact:true})).toHaveAttribute('href','/login?next=%2Fplace%2Fmoss-apothecary%3Fbusiness%3Dannouncement');
   await expect(page.getByRole('button',{name:'Publish Highlights',exact:true})).toHaveCount(0);
 });
 
@@ -359,7 +359,10 @@ test('highlights sections stay in a left menu that owners can hide and reopen',a
  const menu=dialog.getByRole('navigation',{name:'Highlights sections'});
  if(isMobile)await dialog.getByRole('button',{name:'Show Section Menu',exact:true}).click();
  await expect(menu).toBeVisible();
- const buttons=menu.getByRole('button');const first=await buttons.first().boundingBox();const last=await buttons.last().boundingBox();expect(Math.abs(first.x-last.x)).toBeLessThan(2);expect(last.y).toBeGreaterThan(first.y);
+ // The opening dialog scales. Measure both buttons in the same animation frame.
+ const [first,last]=await menu.getByRole('button').evaluateAll(buttons=>
+   [buttons[0],buttons.at(-1)].map(button=>{const {x,y}=button.getBoundingClientRect();return {x,y};}));
+ expect(Math.abs(first.x-last.x)).toBeLessThan(2);expect(last.y).toBeGreaterThan(first.y);
  await dialog.getByRole('button',{name:'Hide Section Menu',exact:true}).click();await expect(menu).toBeHidden();
  await dialog.getByRole('button',{name:/Tea consultation.*Edit/}).click();await dialog.getByLabel('Button Text',{exact:true}).fill('Book Your Tea');
  await chooseHighlightsSection(dialog,'Workshops & Events 1');await chooseHighlightsSection(dialog,'Products & Services 1');await expect(dialog.getByLabel('Button Text',{exact:true})).toHaveValue('Book Your Tea');

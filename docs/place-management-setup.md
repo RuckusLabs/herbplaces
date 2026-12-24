@@ -160,7 +160,7 @@ Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to deployed fun
 
 Deploy `place-management`, `stripe-webhook`, `billing-reconcile`, and `admin-users` with `supabase/config.toml`. Platform JWT checks are disabled intentionally: management validates the token with Supabase Auth and checks current database permissions, the webhook verifies Stripe signatures, reconciliation checks its scheduler secret, and user removal validates the confirmed administrator against current database roles before using the Auth admin API.
 
-Stripe SDK 23.0.0 and API version `2026-09-30.endive` are explicitly pinned together. The sandbox webhook uses that version; update code, endpoint configuration, and tests together when upgrading. Invoice subscription references and subscription-item billing periods use this API's shapes.
+The [local maker changes](maker-profiles.md) pin Stripe SDK 23.4.0 and API version `2026-12-16.endive` together. The previous sandbox webhook used `2026-09-30.endive`. Update endpoint configuration and tests together when upgrading. Invoice subscription references and subscription-item billing periods use this API's shapes.
 
 ### Stripe settings
 

@@ -29,9 +29,9 @@ async function site(page, { admin = false, dnt = false } = {}) {
 
 test('business pricing separates the free listing and community membership and labels report examples', async ({ page }) => {
   await site(page); await page.goto('/the-little-garden');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Give Your BusinessRoom to Bloom.');
-  const plans = page.getByRole('region', { name: 'Choose What Helps Your Place Grow.' });
-  await expect(plans.getByRole('heading', { name: 'Business Listing', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('What kind of business do you run?');
+  const plans = page.getByRole('region', { name: 'What kind of business do you run?' });
+  await expect(plans.getByRole('heading', { name: 'Just need to update a listing?', exact: true })).toBeVisible();
   await expect(plans.getByRole('heading', { name: 'Sprout', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Explore Sprout', exact: true })).toHaveCount(0);
   await page.getByRole('link', { name: 'Explore Bloom', exact: true }).click();

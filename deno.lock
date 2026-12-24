@@ -4,7 +4,8 @@
     "npm:@supabase/supabase-js@2.118.0": "2.118.0",
     "npm:@supabase/supabase-js@2.47.14": "2.47.14",
     "npm:stripe@18.5.0": "18.5.0",
-    "npm:stripe@23.0.0": "23.0.0"
+    "npm:stripe@23.0.0": "23.0.0",
+    "npm:stripe@23.4.0": "23.4.0"
   },
   "npm": {
     "@supabase/auth-js@2.118.0": {
@@ -248,6 +249,9 @@
     },
     "stripe@23.0.0": {
       "integrity": "sha512-MDE2A5ZVVluYURORaZEVghSmnLJc3w6aHAlZSxDQMsOjOb3V0O6ro/CiaeFlJS4N7uIVmsg98ocRsPmUK6YfyA=="
+    },
+    "stripe@23.4.0": {
+      "integrity": "sha512-9TCSxe0M1pQheiq1CwF0at7AOLZn3FWQma5KOk3k239jNZRMbknTsMeNPQO2xCxXEzDAoYn9LNznScfroZq91A=="
     },
     "tr46@0.0.3": {
       "integrity": "sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw=="

@@ -44,10 +44,9 @@ export default function HeroMap() {
 
   const zoomBy = (delta, event) => {
     const map = mapRef.current;
-    if (!map || !size) return;
-    const focusX = size.mobile ? size.width / 2 : (size.width * .48 + size.width - 90) / 2;
+    if (!map || !layout) return;
     map.zoomTo(Math.max(0, Math.min(18, map.getZoom() + delta)), {
-      around: map.unproject([focusX, size.height / 2]),
+      around: map.unproject([layout.focusX, size.height / 2]),
       duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300,
     }, { originalEvent: event.nativeEvent });
   };
@@ -71,7 +70,7 @@ export default function HeroMap() {
             const grouped = item.places.length > 1;
             const destination = grouped ? `/map?${new URLSearchParams({ view: 'map', bounds: getMapBounds(item.places).flat().join(',') })}` : `/place/${place.urlSlug}`;
             return <Marker ref={accessibleMarker} key={place.id} longitude={Number(place.longitude)} latitude={Number(place.latitude)} anchor="bottom">
-              <MapPlacePin place={place} count={item.places.length} ariaLabel={grouped ? `Explore ${item.places.length} places in this area` : `Visit ${place.name}`} onClick={event => { event.stopPropagation(); navigate(destination); }} />
+              <MapPlacePin place={place} labelOnHover={grouped} count={item.places.length} ariaLabel={grouped ? `Explore ${item.places.length} places in this area` : `Visit ${place.name}`} onClick={event => { event.stopPropagation(); navigate(destination); }} />
             </Marker>;
           })}
         </FreeMap>

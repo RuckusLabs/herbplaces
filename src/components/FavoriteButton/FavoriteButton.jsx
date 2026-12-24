@@ -26,7 +26,7 @@ export default function FavoriteButton({ itemId, itemType = 'place', size = 30, 
     finally { setBusy(false); }
   };
   return <>
-    <button type="button" className={`favorite-button ${className}`} onClick={toggle} disabled={busy || loading || !!loadError} aria-pressed={saved} aria-label={saved ? 'Remove from favorites' : 'Save to favorites'} title={loadError || (saved ? 'Remove from favorites' : 'Save to favorites')}>
+    <button type="button" className={`favorite-button ${className}`} onClick={toggle} disabled={busy || loading || !!loadError} aria-pressed={saved} aria-label={saved ? 'Remove from Favorites' : 'Save to Favorites'} title={loadError || (saved ? 'Remove from Favorites' : 'Save to Favorites')}>
       <Icon name="heart" size={size} fill={saved ? 'currentColor' : 'none'} />
       {showText && <span>{saved ? 'Saved' : 'Save Place'}</span>}
     </button>

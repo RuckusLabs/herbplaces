@@ -70,7 +70,7 @@ export default function AuthForm({ mode }) {
           {error && <div className={styles.messageError} role="alert">{error}</div>}
           <button className="button" type="submit" disabled={submitting || !email.trim() || password.length < 6}>{submitting ? 'Please Wait…' : registering ? 'Create an Account' : 'Sign In'}<Icon name="arrow" size={17} /></button>
         </form>
-        {registering && <p className={styles.formNote}>By creating an account, you agree to our <Link to="/membership-terms">membership terms</Link>. Read how we handle your information in <Link to="/privacy">Privacy</Link>.</p>}
+        {registering && <p className={styles.formNote}>By creating an account, you agree to our <Link to="/membership-terms">Membership Terms</Link>. Read how we handle your information in <Link to="/privacy">Privacy</Link>.</p>}
         {!registering && <p><Link to={`/auth/forgot-password?next=${encodeURIComponent(destination)}`}>Forgot Your Password?</Link></p>}
         <p><Link to={`/auth/resend-confirmation?next=${encodeURIComponent(destination)}`}>Need a Confirmation Email?</Link></p>
         </>}

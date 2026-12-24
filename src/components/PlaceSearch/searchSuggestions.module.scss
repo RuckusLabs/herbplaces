@@ -1,0 +1,29 @@
+$green: #254d30;
+.panel {
+  position: absolute; top: calc(100% + 10px); left: 0; right: 0; z-index: 5;
+  border: 1px solid #d0dcca; border-radius: 20px; background: #fff; padding: 6px;
+  box-shadow: 0 12px 36px #123a1d24; font: 400 14px/1.45 Inter, sans-serif;
+  ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; max-height: min(335px, 43dvh); overscroll-behavior: contain; }
+  li { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 14px; cursor: pointer; }
+  li[aria-selected=true], li:hover { background: #f0f5e6; }
+  p { margin: 8px 12px; font: inherit; }
+  > a {
+    display: flex; align-items: center; justify-content: space-between; color: $green; padding: 12px; border-top: 1px solid #e4eae0;
+    text-decoration: none; font-weight: 500; &:hover { text-decoration: underline; text-underline-offset: 4px; }
+  }
+}
+.Place, .Maker, .City, .State { display: grid; place-items: center; width: 38px; height: 38px; flex: none; background: #edf4dd; border-radius: 50%; }
+.City, .State { background: #e7f1ed; color: #215d52; }
+.Maker { background: #f8eadc; color: #81461f; }
+.result {
+  display: grid; min-width: 0; gap: 2px;
+  strong, small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  strong { font-weight: 600; font-size: 15px; }
+  small { color: #516652; font-size: 13px; }
+}
+.type { margin-left: auto; color: #586d5b; font-size: 12px; }
+@media (max-width: 600px) {
+  .panel li { padding: 9px 8px; gap: 9px; }
+  .result strong { font-size: 14px; }
+  .result small { font-size: 12px; }
+}
